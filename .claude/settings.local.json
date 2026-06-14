@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx next:*)",
+      "Bash(sc query *)",
+      "Bash(net start *)",
+      "Read(//c/Program Files/PostgreSQL//**)",
+      "Read(//c/Users/LEGION/.claude/projects/c--Users-LEGION-Documents-SKRIPSI/**)",
+      "Bash(grep -o '\"text\":\"[^\"\\\\\\\\]*')",
+      "WebFetch(domain:pubsonline.informs.org)",
+      "WebFetch(domain:digitalcommons.montclair.edu)",
+      "WebFetch(domain:www.sqlalchemy.org)",
+      "WebSearch",
+      "WebFetch(domain:archive.org)",
+      "WebFetch(domain:www.amazon.com)",
+      "WebFetch(domain:ics.uci.edu)",
+      "WebFetch(domain:www.semanticscholar.org)",
+      "WebFetch(domain:www.oreilly.com)",
+      "WebFetch(domain:www.pearson.com)",
+      "WebFetch(domain:en.wikipedia.org)",
+      "Bash(python -c ' *)",
+      "Bash(PYTHONIOENCODING=utf-8 python -m scripts.run_dss)",
+      "Read(//c/Python3.10.11/**)",
+      "Bash(where python *)",
+      "Bash(PYTHONIOENCODING=utf-8 python -m scripts.seed)",
+      "Bash(npx tsc *)"
+    ]
+  }
+}

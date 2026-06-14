@@ -1,0 +1,184 @@
+DSS PIPELINE EXPLANATION
+========================
+
+The system runs 5 steps in sequence for every product:
+
+  Historical Analysis -> ABC Classification -> Forecasting -> EOQ -> Safety Stock + ROP
+
+
+========================================
+STEP 1 - HISTORICAL ANALYSIS
+========================================
+File: backend/app/services/historical_analysis.py
+
+Pulls all monthly sales data and computes:
+
+  Average monthly demand   : avg = sum(all months) / n
+  Standard deviation       : sigma = sqrt(sum(x - avg)^2 / n)
+  Coefficient of Variation : CV = sigma / avg
+  Trend direction          : GROWING / STABLE / DECLINING
+  Year-over-year growth    : (last 12 months - prior 12 months) / prior 12 months
+  Peak & low month         : which calendar month (1-12) is highest/lowest on average
+
+Trend direction logic:
+  - If YoY > +5%  -> GROWING
+  - If YoY < -5%  -> DECLINING
+  - Otherwise     -> STABLE
+  - If less than 24 months of data, uses linear regression slope instead
+
+Minimum data requirement: 3 months of sales.
+If fewer, historical analysis returns None and the product is flagged insufficient_data = True.
+
+
+========================================
+STEP 2 - ABC CLASSIFICATION (PARETO ANALYSIS)
+========================================
+File: backend/app/services/abc_analysis.py
+
+Classifies every product by its contribution to total inventory value.
+
+Formula:
+  Annual Usage Value = total_units_sold x unit_price
+
+Then sort all products descending and compute cumulative percentage:
+
+  Zone A : cumulative 0 - 80%   -> High value, tight control
+  Zone B : cumulative 80 - 95%  -> Moderate value
+  Zone C : cumulative 95 - 100% -> Low value, loose control
+
+Note: Uses all-time sales (no date filter).
+
+
+========================================
+STEP 3 - FORECASTING
+========================================
+File: backend/app/services/forecasting.py
+
+The forecast method depends on ABC class. Each uses the last 60 months of history.
+
+--- Zone C: Simple Moving Average (SMA, window = 3 months) ---
+  F = (D(t-1) + D(t-2) + D(t-3)) / 3
+
+--- Zone B: Weighted Moving Average (WMA, window = 4 months) ---
+  F = (1*D(t-3) + 2*D(t-2) + 3*D(t-1) + 4*D(t)) / (1+2+3+4)
+  Older months get lower weight; the most recent month has the highest weight.
+
+--- Zone A: Seasonal WMA (window = 6 months) ---
+  Step 1: Compute WMA baseline (same as Zone B but 6-month window)
+  Step 2: Compute Seasonal Factor for the forecast month:
+            SF_m = avg(all sales in calendar month m) / overall_monthly_avg
+  Step 3: F = WMA_baseline x SF_next_month
+
+  Example: if December historically sells 40% above average, SF = 1.4,
+  and the forecast is inflated accordingly.
+
+--- Growth Adjustment (applied after forecast) ---
+  If the product trend is GROWING and data is sufficient:
+    adjusted_forecast = forecast x (1 + yoy_growth_rate x 0.5)
+  This partially applies the growth rate (50% weight) to avoid over-projection.
+
+--- MAPE (accuracy metric) ---
+  MAPE = (1/n) x sum(|actual - forecast| / actual) x 100
+  Computed by rolling the model over the full history in-sample.
+  Lower = better. Returns None if not enough data.
+
+
+========================================
+STEP 4 - EOQ (ECONOMIC ORDER QUANTITY)
+========================================
+File: backend/app/services/eoq.py
+
+Answers: how many units should be ordered per order to minimize total cost?
+
+  Q* = sqrt( 2 x D x S / H )
+
+  D = Annual demand (units/year)     -> adjusted_forecast x 12
+  S = Ordering cost per order (IDR)  -> average of historical inbound_orders.ordering_cost
+  H = Holding cost per unit/year     -> products.holding_cost
+
+Total Annual Cost (for reference only):
+  TAC = (D/Q*) x S + (Q*/2) x H
+  The first term is ordering cost (more orders = higher cost).
+  The second term is holding cost (larger batches = higher storage cost).
+  EOQ is the quantity where these two are equal (minimum total cost).
+
+Fallbacks for ordering cost S:
+  1. product.default_ordering_cost (if set)
+  2. Average ordering cost from historical inbound orders for this product
+  3. Global average ordering cost across all inbound orders
+  4. Hard fallback: IDR 50,000
+
+
+========================================
+STEP 5 - SAFETY STOCK & ROP
+========================================
+File: backend/app/services/rop_safety_stock.py
+
+--- Lead Time ---
+Sourced in priority order:
+  1. product.default_lead_time_days (manually set per product)
+  2. Actual arrival_date - order_date from inbound order history
+  3. Primary supplier's lead_time_avg
+  4. Any supplier that shipped this product
+  5. Hard fallback: avg = 45 days, max = 60 days
+
+Lead time buffer (manual buffer for geopolitical risk) is then added:
+  avg_lt = avg_lt_raw + lead_time_buffer_days
+  max_lt = max_lt_raw + lead_time_buffer_days
+
+--- Daily Demand ---
+  avg_daily = total sales in last 90 days / 90
+  max_daily = highest single-day sales in last 90 days
+  Fallback (no recent sales): avg_daily = forecast / 30, max_daily = avg_daily x 1.5
+
+--- Safety Stock (two formulas, auto-selected) ---
+
+Formula A - Statistical (used when sigma is available, i.e. >=3 months of data):
+  SS = Z x sigma_monthly x sqrt(avg_lt / 30)
+
+  Z             = service level z-score (default 1.65 = 95% service level)
+  sigma_monthly = standard deviation of monthly demand
+  avg_lt / 30   = converts lead time from days to months
+
+Formula B - Max-Avg (fallback when insufficient data):
+  SS = (max_daily x max_lt) - (avg_daily x avg_lt)
+
+--- Buffer multipliers applied on top ---
+  SS_final = ceil( SS_base x ABC_multiplier x global_multiplier )
+
+  ABC A multiplier : default 1.5x (highest buffer, most critical items)
+  ABC B multiplier : default 1.2x
+  ABC C multiplier : default 1.0x (no extra buffer)
+  Global safety_stock_multiplier : applies to all classes equally
+
+--- ROP (Reorder Point) ---
+  ROP = ceil( avg_daily x avg_lt ) + SS_final
+
+  This is the stock level at which you should place a new order.
+  By the time the order arrives (after avg lead time), you will have consumed
+  avg_daily x avg_lt units, leaving exactly the safety stock as buffer.
+
+--- Stock Status ---
+  current_stock <= SS   -> CRITICAL  (already below safety buffer)
+  current_stock <= ROP  -> WARNING   (should order now)
+  current_stock >  ROP  -> OK
+
+
+========================================
+HOW IT ALL CONNECTS
+========================================
+
+  Historical  ->  CV, sigma, growth rate, peak month
+  ABC         ->  which class (A/B/C) -> which forecast method
+  Forecast    ->  monthly demand F -> x12 -> annual demand D
+  EOQ         ->  Q* = sqrt(2DS/H)          optimal order quantity
+  SS          ->  Z x sigma x sqrt(LT/30)   or (max-avg formula)
+  ROP         ->  avg_daily x avg_lt + SS
+
+Key dependency chain:
+  ABC class determines the forecast method.
+  Forecast feeds both EOQ (as annual demand D) and ROP (as daily demand baseline).
+  Safety Stock feeds directly into ROP.
+  All buffer parameters (lead_time_buffer_days, service_level_z,
+  safety_stock_multiplier, abc_a/b/c_multiplier) are stored in the
+  dss_parameters table and can be changed from the website's DSS settings panel.

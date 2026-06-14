@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" font-family="Arial, sans-serif" font-size="11">
+  <!-- Background -->
+  <rect width="1000" height="650" fill="white"/>
+
+  <!-- ===== TOP HEADER BAR ===== -->
+  <rect x="0" y="0" width="1000" height="50" fill="white" stroke="black" stroke-width="1.5"/>
+  <!-- Logo (red) -->
+  <rect x="0" y="0" width="180" height="50" fill="#333"/>
+  <!-- Header right: notification + user -->
+  <circle cx="940" cy="25" r="12" fill="white" stroke="black"/>
+  <text x="935" y="29" font-size="13">🔔</text>
+
+  <!-- ===== LEFT SIDEBAR ===== -->
+  <rect x="0" y="50" width="180" height="600" fill="#f7f7f7" stroke="black" stroke-width="1.5"/>
+  <!-- Nav items: circle icon + label bar -->
+  <g transform="translate(15, 70)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="#444"/>
+  </g>
+  <g transform="translate(15, 100)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 130)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 160)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 190)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 220)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 250)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 280)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <!-- Sidebar footer -->
+  <rect x="20" y="600" width="140" height="30" fill="white" stroke="black"/>
+  <line x1="20" y1="600" x2="160" y2="630" stroke="black"/>
+  <line x1="160" y1="600" x2="20" y2="630" stroke="black"/>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <!-- Page header -->
+  <rect x="200" y="70" width="780" height="40" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="220" y="80" width="200" height="20" fill="#444"/>
+
+  <!-- 4 summary cards -->
+  <g>
+    <rect x="200" y="130" width="180" height="90" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="215" y="145" width="120" height="12" fill="#888"/>
+    <rect x="215" y="170" width="80" height="22" fill="#444"/>
+    <rect x="215" y="200" width="60" height="8" fill="#888"/>
+  </g>
+  <g>
+    <rect x="395" y="130" width="180" height="90" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="410" y="145" width="120" height="12" fill="#888"/>
+    <rect x="410" y="170" width="80" height="22" fill="#444"/>
+    <rect x="410" y="200" width="60" height="8" fill="#888"/>
+  </g>
+  <g>
+    <rect x="590" y="130" width="180" height="90" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="605" y="145" width="120" height="12" fill="#888"/>
+    <rect x="605" y="170" width="80" height="22" fill="#444"/>
+    <rect x="605" y="200" width="60" height="8" fill="#888"/>
+  </g>
+  <g>
+    <rect x="785" y="130" width="180" height="90" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="800" y="145" width="120" height="12" fill="#888"/>
+    <rect x="800" y="170" width="80" height="22" fill="#444"/>
+    <rect x="800" y="200" width="60" height="8" fill="#888"/>
+  </g>
+
+  <!-- ABC Distribution panel (left) -->
+  <rect x="200" y="240" width="370" height="280" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="215" y="255" width="200" height="14" fill="#444"/>
+  <!-- Bar chart placeholder -->
+  <rect x="240" y="310" width="60" height="180" fill="#666"/>
+  <rect x="320" y="370" width="60" height="120" fill="#888"/>
+  <rect x="400" y="420" width="60" height="70" fill="#aaa"/>
+  <text x="263" y="505" font-size="10">A</text>
+  <text x="343" y="505" font-size="10">B</text>
+  <text x="423" y="505" font-size="10">C</text>
+
+  <!-- Critical Alerts panel (right) -->
+  <rect x="590" y="240" width="380" height="280" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="605" y="255" width="200" height="14" fill="#444"/>
+  <!-- Table header -->
+  <rect x="605" y="290" width="350" height="20" fill="#e0e0e0" stroke="black"/>
+  <line x1="640" y1="290" x2="640" y2="510" stroke="#bbb"/>
+  <line x1="720" y1="290" x2="720" y2="510" stroke="#bbb"/>
+  <line x1="800" y1="290" x2="800" y2="510" stroke="#bbb"/>
+  <line x1="870" y1="290" x2="870" y2="510" stroke="#bbb"/>
+  <!-- Table rows -->
+  <g>
+    <rect x="605" y="320" width="350" height="35" fill="white" stroke="#ddd"/>
+    <circle cx="622" cy="337" r="6" fill="#333"/>
+    <rect x="650" y="332" width="60" height="8" fill="#666"/>
+    <rect x="730" y="332" width="60" height="8" fill="#666"/>
+    <rect x="810" y="332" width="50" height="8" fill="#666"/>
+    <rect x="880" y="328" width="65" height="14" fill="white" stroke="black"/>
+  </g>
+  <g>
+    <rect x="605" y="360" width="350" height="35" fill="white" stroke="#ddd"/>
+    <circle cx="622" cy="377" r="6" fill="#888"/>
+    <rect x="650" y="372" width="60" height="8" fill="#666"/>
+    <rect x="730" y="372" width="60" height="8" fill="#666"/>
+    <rect x="810" y="372" width="50" height="8" fill="#666"/>
+    <rect x="880" y="368" width="65" height="14" fill="white" stroke="black"/>
+  </g>
+  <g>
+    <rect x="605" y="400" width="350" height="35" fill="white" stroke="#ddd"/>
+    <circle cx="622" cy="417" r="6" fill="#333"/>
+    <rect x="650" y="412" width="60" height="8" fill="#666"/>
+    <rect x="730" y="412" width="60" height="8" fill="#666"/>
+    <rect x="810" y="412" width="50" height="8" fill="#666"/>
+    <rect x="880" y="408" width="65" height="14" fill="white" stroke="black"/>
+  </g>
+  <g>
+    <rect x="605" y="440" width="350" height="35" fill="white" stroke="#ddd"/>
+    <circle cx="622" cy="457" r="6" fill="#888"/>
+    <rect x="650" y="452" width="60" height="8" fill="#666"/>
+    <rect x="730" y="452" width="60" height="8" fill="#666"/>
+    <rect x="810" y="452" width="50" height="8" fill="#666"/>
+    <rect x="880" y="448" width="65" height="14" fill="white" stroke="black"/>
+  </g>
+</svg>

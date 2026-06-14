@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1100" font-family="Arial, sans-serif" font-size="10">
+  <rect width="1500" height="1100" fill="white"/>
+
+  <!-- ========== ROW 1: Master entities + DSSParameters ========== -->
+
+  <!-- Category (above Product, vertical alignment) -->
+  <g>
+    <rect x="320" y="40" width="240" height="115" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="320" y="40" width="240" height="28" fill="#333"/>
+    <text x="440" y="58" font-weight="bold" fill="white" text-anchor="middle" font-size="12">Category</text>
+    <text x="330" y="85" font-weight="bold">PK</text>
+    <text x="360" y="85">id : VARCHAR(36)</text>
+    <line x1="330" y1="92" x2="550" y2="92" stroke="#bbb"/>
+    <text x="330" y="108">name : VARCHAR(100) UNIQUE</text>
+    <text x="330" y="124">description : TEXT</text>
+  </g>
+
+  <!-- Supplier (above ProductSupplier, vertical alignment) -->
+  <g>
+    <rect x="600" y="40" width="240" height="135" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="600" y="40" width="240" height="28" fill="#333"/>
+    <text x="720" y="58" font-weight="bold" fill="white" text-anchor="middle" font-size="12">Supplier</text>
+    <text x="610" y="85" font-weight="bold">PK</text>
+    <text x="640" y="85">id : VARCHAR(36)</text>
+    <line x1="610" y1="92" x2="830" y2="92" stroke="#bbb"/>
+    <text x="610" y="108">name : VARCHAR(255)</text>
+    <text x="610" y="124">origin_country : VARCHAR(100)</text>
+    <text x="610" y="140">lead_time_avg : INT</text>
+  </g>
+
+  <!-- DSSParameters (top-right corner, standalone) -->
+  <g>
+    <rect x="1180" y="40" width="280" height="200" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="1180" y="40" width="280" height="28" fill="#333"/>
+    <text x="1320" y="58" font-weight="bold" fill="white" text-anchor="middle" font-size="12">DSSParameters</text>
+    <text x="1190" y="85" font-weight="bold">PK</text>
+    <text x="1220" y="85">id : INT (singleton, id=1)</text>
+    <line x1="1190" y1="92" x2="1450" y2="92" stroke="#bbb"/>
+    <text x="1190" y="108">lead_time_buffer_days : NUMERIC(6,2)</text>
+    <text x="1190" y="124">safety_stock_multiplier : NUMERIC(5,3)</text>
+    <text x="1190" y="140">service_level_z : NUMERIC(5,3)</text>
+    <text x="1190" y="156">abc_a_multiplier : NUMERIC(5,3)</text>
+    <text x="1190" y="172">abc_b_multiplier : NUMERIC(5,3)</text>
+    <text x="1190" y="188">abc_c_multiplier : NUMERIC(5,3)</text>
+    <text x="1190" y="208">updated_at : TIMESTAMP</text>
+    <text x="1190" y="228" font-size="9" font-style="italic" fill="#666">Tidak memiliki relasi (singleton config)</text>
+  </g>
+
+  <!-- ========== ROW 2: ProductSupplier + InboundOrder ========== -->
+
+  <!-- ProductSupplier (below Supplier) -->
+  <g>
+    <rect x="600" y="220" width="240" height="155" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="600" y="220" width="240" height="28" fill="#333"/>
+    <text x="720" y="238" font-weight="bold" fill="white" text-anchor="middle" font-size="12">ProductSupplier</text>
+    <text x="610" y="265" font-weight="bold">PK</text>
+    <text x="640" y="265">id : VARCHAR(36)</text>
+    <line x1="610" y1="272" x2="830" y2="272" stroke="#bbb"/>
+    <text x="610" y="288" font-style="italic">FK</text>
+    <text x="640" y="288" font-style="italic">product_id</text>
+    <text x="610" y="304" font-style="italic">FK</text>
+    <text x="640" y="304" font-style="italic">supplier_id</text>
+    <text x="610" y="320">is_primary : INT</text>
+    <text x="610" y="336">notes : VARCHAR(200)</text>
+    <text x="610" y="358" font-size="9" fill="#666">UNIQUE(product_id, supplier_id)</text>
+  </g>
+
+  <!-- InboundOrder (right of ProductSupplier) -->
+  <g>
+    <rect x="880" y="220" width="240" height="160" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="880" y="220" width="240" height="28" fill="#333"/>
+    <text x="1000" y="238" font-weight="bold" fill="white" text-anchor="middle" font-size="12">InboundOrder</text>
+    <text x="890" y="265" font-weight="bold">PK</text>
+    <text x="920" y="265">id : VARCHAR(36)</text>
+    <line x1="890" y1="272" x2="1110" y2="272" stroke="#bbb"/>
+    <text x="890" y="288" font-style="italic">FK</text>
+    <text x="920" y="288" font-style="italic">supplier_id</text>
+    <text x="890" y="304">order_date : DATE</text>
+    <text x="890" y="320">arrival_date : DATE</text>
+    <text x="890" y="336">ordering_cost : NUMERIC(15,2)</text>
+    <text x="890" y="352">status : ENUM</text>
+    <text x="890" y="365" font-size="9" fill="#666">(PENDING/IN_TRANSIT/ARRIVED/CANCELLED)</text>
+  </g>
+
+  <!-- ========== ROW 3: SalesTransaction | Product | InboundDetail ========== -->
+
+  <!-- SalesTransaction (left of Product) -->
+  <g>
+    <rect x="40" y="420" width="240" height="125" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="40" y="420" width="240" height="28" fill="#333"/>
+    <text x="160" y="438" font-weight="bold" fill="white" text-anchor="middle" font-size="12">SalesTransaction</text>
+    <text x="50" y="465" font-weight="bold">PK</text>
+    <text x="80" y="465">id : VARCHAR(36)</text>
+    <line x1="50" y1="472" x2="270" y2="472" stroke="#bbb"/>
+    <text x="50" y="488" font-style="italic">FK</text>
+    <text x="80" y="488" font-style="italic">product_id</text>
+    <text x="50" y="504">quantity : INT</text>
+    <text x="50" y="520">transaction_date : TIMESTAMP</text>
+  </g>
+
+  <!-- Product (large, center-ish, aligned under Category) -->
+  <g>
+    <rect x="320" y="420" width="280" height="240" fill="white" stroke="black" stroke-width="2"/>
+    <rect x="320" y="420" width="280" height="28" fill="#333"/>
+    <text x="460" y="438" font-weight="bold" fill="white" text-anchor="middle" font-size="13">Product</text>
+    <text x="330" y="465" font-weight="bold">PK</text>
+    <text x="360" y="465">id : VARCHAR(36)</text>
+    <line x1="330" y1="472" x2="590" y2="472" stroke="#bbb"/>
+    <text x="330" y="488">sku : VARCHAR(50) UNIQUE</text>
+    <text x="330" y="504">name : VARCHAR(255)</text>
+    <text x="330" y="520" font-style="italic">FK</text>
+    <text x="360" y="520" font-style="italic">category_id</text>
+    <text x="330" y="536">unit_price : NUMERIC(15,2)</text>
+    <text x="330" y="552">holding_cost : NUMERIC(15,2)</text>
+    <text x="330" y="568">current_stock : INT</text>
+    <text x="330" y="584">abc_category : ENUM(A,B,C)</text>
+    <text x="330" y="600">default_ordering_cost : NUMERIC(15,2)</text>
+    <text x="330" y="616">default_lead_time_days : INT</text>
+  </g>
+
+  <!-- InboundDetail (right of Product, below InboundOrder) -->
+  <g>
+    <rect x="880" y="420" width="240" height="125" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="880" y="420" width="240" height="28" fill="#333"/>
+    <text x="1000" y="438" font-weight="bold" fill="white" text-anchor="middle" font-size="12">InboundDetail</text>
+    <text x="890" y="465" font-weight="bold">PK</text>
+    <text x="920" y="465">id : VARCHAR(36)</text>
+    <line x1="890" y1="472" x2="1110" y2="472" stroke="#bbb"/>
+    <text x="890" y="488" font-style="italic">FK</text>
+    <text x="920" y="488" font-style="italic">inbound_id</text>
+    <text x="890" y="504" font-style="italic">FK</text>
+    <text x="920" y="504" font-style="italic">product_id</text>
+    <text x="890" y="520">quantity_ordered : INT</text>
+  </g>
+
+  <!-- ========== ROW 4: Activity logs & DSS results ========== -->
+
+  <!-- StockMovement -->
+  <g>
+    <rect x="40" y="700" width="240" height="215" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="40" y="700" width="240" height="28" fill="#333"/>
+    <text x="160" y="718" font-weight="bold" fill="white" text-anchor="middle" font-size="12">StockMovement</text>
+    <text x="50" y="745" font-weight="bold">PK</text>
+    <text x="80" y="745">id : VARCHAR(36)</text>
+    <line x1="50" y1="752" x2="270" y2="752" stroke="#bbb"/>
+    <text x="50" y="768" font-style="italic">FK</text>
+    <text x="80" y="768" font-style="italic">product_id</text>
+    <text x="50" y="784">movement_type : ENUM</text>
+    <text x="50" y="797" font-size="9" fill="#666">(SALE/PURCHASE/ADJUSTMENT)</text>
+    <text x="50" y="815">quantity : INT</text>
+    <text x="50" y="831">stock_before : INT</text>
+    <text x="50" y="847">stock_after : INT</text>
+    <text x="50" y="863">reference_id : VARCHAR(36)</text>
+    <text x="50" y="879">notes : VARCHAR(200)</text>
+    <text x="50" y="895">created_at : TIMESTAMP</text>
+  </g>
+
+  <!-- DSSCalculation (below Product, slightly left) -->
+  <g>
+    <rect x="320" y="700" width="240" height="180" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="320" y="700" width="240" height="28" fill="#333"/>
+    <text x="440" y="718" font-weight="bold" fill="white" text-anchor="middle" font-size="12">DSSCalculation</text>
+    <text x="330" y="745" font-weight="bold">PK</text>
+    <text x="360" y="745">id : VARCHAR(36)</text>
+    <line x1="330" y1="752" x2="550" y2="752" stroke="#bbb"/>
+    <text x="330" y="768" font-style="italic">FK</text>
+    <text x="360" y="768" font-style="italic">product_id</text>
+    <text x="330" y="784">forecast_next_period : NUMERIC(15,2)</text>
+    <text x="330" y="800">eoq_value : INT</text>
+    <text x="330" y="816">safety_stock_value : INT</text>
+    <text x="330" y="832">rop_point : INT</text>
+    <text x="330" y="848">mape : NUMERIC(6,4)</text>
+    <text x="330" y="864">calculated_at : TIMESTAMP</text>
+  </g>
+
+  <!-- ProductTrend (right of DSSCalculation) -->
+  <g>
+    <rect x="600" y="700" width="280" height="290" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="600" y="700" width="280" height="28" fill="#333"/>
+    <text x="740" y="718" font-weight="bold" fill="white" text-anchor="middle" font-size="12">ProductTrend</text>
+    <text x="610" y="745" font-weight="bold">PK</text>
+    <text x="640" y="745">id : VARCHAR(36)</text>
+    <line x1="610" y1="752" x2="870" y2="752" stroke="#bbb"/>
+    <text x="610" y="768" font-style="italic">FK</text>
+    <text x="640" y="768" font-style="italic">product_id</text>
+    <text x="610" y="784">calculated_at : TIMESTAMP</text>
+    <text x="610" y="800">avg_monthly_demand : NUMERIC(12,2)</text>
+    <text x="610" y="816">demand_std_monthly : NUMERIC(12,2)</text>
+    <text x="610" y="832">demand_cv : NUMERIC(8,4)</text>
+    <text x="610" y="848">yoy_growth_rate : NUMERIC(8,4)</text>
+    <text x="610" y="864">trend_direction : VARCHAR(20)</text>
+    <text x="610" y="880">trend_slope : NUMERIC(10,4)</text>
+    <text x="610" y="896">peak_month : INT</text>
+    <text x="610" y="912">low_month : INT</text>
+    <text x="610" y="928">seasonality_strength : NUMERIC(6,4)</text>
+    <text x="610" y="944">total_months : INT</text>
+  </g>
+
+  <!-- ========== RELATIONSHIP LINES ========== -->
+
+  <!-- 1) Category 1 to N Product (vertical, direct) -->
+  <line x1="440" y1="155" x2="440" y2="420" stroke="black" stroke-width="1.5"/>
+  <text x="448" y="175" font-size="11" font-weight="bold">1</text>
+  <text x="448" y="415" font-size="11" font-weight="bold">N</text>
+
+  <!-- 2) Supplier 1 to N ProductSupplier (vertical, very short) -->
+  <line x1="720" y1="175" x2="720" y2="220" stroke="black" stroke-width="1.5"/>
+  <text x="728" y="195" font-size="11" font-weight="bold">1</text>
+  <text x="728" y="215" font-size="11" font-weight="bold">N</text>
+
+  <!-- 3) Supplier 1 to N InboundOrder (L-shape: right then down) -->
+  <line x1="840" y1="110" x2="1000" y2="110" stroke="black" stroke-width="1.5"/>
+  <line x1="1000" y1="110" x2="1000" y2="220" stroke="black" stroke-width="1.5"/>
+  <text x="850" y="105" font-size="11" font-weight="bold">1</text>
+  <text x="985" y="215" font-size="11" font-weight="bold">N</text>
+
+  <!-- 4) ProductSupplier N to 1 Product (vertical, short - touches Product right edge) -->
+  <line x1="600" y1="375" x2="600" y2="420" stroke="black" stroke-width="1.5"/>
+  <text x="608" y="395" font-size="11" font-weight="bold">N</text>
+  <text x="608" y="415" font-size="11" font-weight="bold">1</text>
+
+  <!-- 5) InboundOrder 1 to N InboundDetail (vertical, short) -->
+  <line x1="1000" y1="380" x2="1000" y2="420" stroke="black" stroke-width="1.5"/>
+  <text x="1008" y="400" font-size="11" font-weight="bold">1</text>
+  <text x="1008" y="415" font-size="11" font-weight="bold">N</text>
+
+  <!-- 6) Product 1 to N InboundDetail (horizontal, short) -->
+  <line x1="600" y1="490" x2="880" y2="490" stroke="black" stroke-width="1.5"/>
+  <text x="610" y="485" font-size="11" font-weight="bold">1</text>
+  <text x="865" y="485" font-size="11" font-weight="bold">N</text>
+
+  <!-- 7) Product 1 to N SalesTransaction (horizontal, short) -->
+  <line x1="280" y1="490" x2="320" y2="490" stroke="black" stroke-width="1.5"/>
+  <text x="285" y="485" font-size="11" font-weight="bold">N</text>
+  <text x="305" y="485" font-size="11" font-weight="bold">1</text>
+
+  <!-- 8) Product 1 to N StockMovement (down then left) -->
+  <line x1="380" y1="660" x2="380" y2="680" stroke="black" stroke-width="1.5"/>
+  <line x1="380" y1="680" x2="160" y2="680" stroke="black" stroke-width="1.5"/>
+  <line x1="160" y1="680" x2="160" y2="700" stroke="black" stroke-width="1.5"/>
+  <text x="388" y="675" font-size="11" font-weight="bold">1</text>
+  <text x="170" y="695" font-size="11" font-weight="bold">N</text>
+
+  <!-- 9) Product 1 to N DSSCalculation (vertical, direct) -->
+  <line x1="460" y1="660" x2="460" y2="700" stroke="black" stroke-width="1.5"/>
+  <text x="468" y="675" font-size="11" font-weight="bold">1</text>
+  <text x="468" y="695" font-size="11" font-weight="bold">N</text>
+
+  <!-- 10) Product 1 to N ProductTrend (down then right) -->
+  <line x1="540" y1="660" x2="540" y2="680" stroke="black" stroke-width="1.5"/>
+  <line x1="540" y1="680" x2="740" y2="680" stroke="black" stroke-width="1.5"/>
+  <line x1="740" y1="680" x2="740" y2="700" stroke="black" stroke-width="1.5"/>
+  <text x="548" y="675" font-size="11" font-weight="bold">1</text>
+  <text x="748" y="695" font-size="11" font-weight="bold">N</text>
+
+  <!-- Legend -->
+  <g transform="translate(40, 1040)">
+    <text x="0" y="0" font-size="11" font-weight="bold">Keterangan:</text>
+    <text x="80" y="0" font-weight="bold">PK</text>
+    <text x="105" y="0">= Primary Key</text>
+    <text x="220" y="0" font-style="italic" font-weight="bold">FK</text>
+    <text x="245" y="0">= Foreign Key</text>
+    <text x="360" y="0" font-weight="bold">1, N</text>
+    <text x="395" y="0">= Kardinalitas relasi (one-to-many)</text>
+  </g>
+</svg>

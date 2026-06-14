@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" font-family="Arial, sans-serif" font-size="11">
+  <rect width="1000" height="800" fill="white"/>
+
+  <!-- ===== TOP HEADER BAR ===== -->
+  <rect x="0" y="0" width="1000" height="50" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="0" y="0" width="180" height="50" fill="#333"/>
+  <circle cx="940" cy="25" r="12" fill="white" stroke="black"/>
+  <text x="935" y="29" font-size="13">🔔</text>
+
+  <!-- ===== LEFT SIDEBAR ===== -->
+  <rect x="0" y="50" width="180" height="750" fill="#f7f7f7" stroke="black" stroke-width="1.5"/>
+  <g transform="translate(15, 70)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 100)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 130)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 160)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 190)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 220)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 250)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 280)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="#444"/>
+  </g>
+  <rect x="20" y="750" width="140" height="30" fill="white" stroke="black"/>
+  <line x1="20" y1="750" x2="160" y2="780" stroke="black"/>
+  <line x1="160" y1="750" x2="20" y2="780" stroke="black"/>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <!-- Page header with action buttons -->
+  <rect x="200" y="70" width="780" height="40" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="220" y="80" width="180" height="20" fill="#444"/>
+  <rect x="820" y="78" width="70" height="24" fill="white" stroke="black"/>
+  <rect x="900" y="78" width="70" height="24" fill="#333" stroke="black"/>
+
+  <!-- Last modified info -->
+  <rect x="220" y="125" width="200" height="8" fill="#999"/>
+
+  <!-- Parameter Card 1 -->
+  <g>
+    <rect x="200" y="150" width="780" height="100" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="220" y="168" width="180" height="14" fill="#444"/>
+    <rect x="900" y="168" width="60" height="14" fill="#444"/>
+    <rect x="220" y="192" width="500" height="8" fill="#999"/>
+    <rect x="220" y="208" width="500" height="8" fill="#999"/>
+    <line x1="220" y1="232" x2="960" y2="232" stroke="#444" stroke-width="2"/>
+    <circle cx="350" cy="232" r="8" fill="white" stroke="black" stroke-width="2"/>
+  </g>
+
+  <!-- Parameter Card 2 -->
+  <g>
+    <rect x="200" y="260" width="780" height="100" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="220" y="278" width="200" height="14" fill="#444"/>
+    <rect x="900" y="278" width="60" height="14" fill="#444"/>
+    <rect x="220" y="302" width="500" height="8" fill="#999"/>
+    <line x1="220" y1="342" x2="960" y2="342" stroke="#444" stroke-width="2"/>
+    <circle cx="450" cy="342" r="8" fill="white" stroke="black" stroke-width="2"/>
+  </g>
+
+  <!-- Parameter Card 3 -->
+  <g>
+    <rect x="200" y="370" width="780" height="100" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="220" y="388" width="160" height="14" fill="#444"/>
+    <rect x="900" y="388" width="60" height="14" fill="#444"/>
+    <rect x="220" y="412" width="500" height="8" fill="#999"/>
+    <line x1="220" y1="452" x2="960" y2="452" stroke="#444" stroke-width="2"/>
+    <circle cx="280" cy="452" r="8" fill="white" stroke="black" stroke-width="2"/>
+  </g>
+
+  <!-- Parameter Card 4 -->
+  <g>
+    <rect x="200" y="480" width="780" height="80" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="220" y="498" width="180" height="14" fill="#444"/>
+    <rect x="900" y="498" width="60" height="14" fill="#444"/>
+    <line x1="220" y1="542" x2="960" y2="542" stroke="#444" stroke-width="2"/>
+    <circle cx="500" cy="542" r="8" fill="white" stroke="black" stroke-width="2"/>
+  </g>
+
+  <!-- Parameter Card 5 -->
+  <g>
+    <rect x="200" y="570" width="780" height="80" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="220" y="588" width="180" height="14" fill="#444"/>
+    <rect x="900" y="588" width="60" height="14" fill="#444"/>
+    <line x1="220" y1="632" x2="960" y2="632" stroke="#444" stroke-width="2"/>
+    <circle cx="420" cy="632" r="8" fill="white" stroke="black" stroke-width="2"/>
+  </g>
+
+  <!-- Parameter Card 6 -->
+  <g>
+    <rect x="200" y="660" width="780" height="80" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="220" y="678" width="180" height="14" fill="#444"/>
+    <rect x="900" y="678" width="60" height="14" fill="#444"/>
+    <line x1="220" y1="722" x2="960" y2="722" stroke="#444" stroke-width="2"/>
+    <circle cx="350" cy="722" r="8" fill="white" stroke="black" stroke-width="2"/>
+  </g>
+
+  <!-- Checkbox option -->
+  <rect x="200" y="755" width="20" height="20" fill="#333" stroke="black"/>
+  <text x="206" y="770" fill="white">✓</text>
+  <rect x="230" y="763" width="280" height="10" fill="#666"/>
+</svg>

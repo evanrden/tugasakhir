@@ -1,0 +1,8 @@
+{
+  "include": ["."],
+  "pythonVersion": "3.10",
+  "pythonPlatform": "Windows",
+  "pythonPath": "C:/Python3.10.11/python.exe",
+  "extraPaths": ["."],
+  "typeCheckingMode": "basic"
+}

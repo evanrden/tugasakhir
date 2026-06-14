@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1100" font-family="Arial, sans-serif" font-size="10">
+  <rect width="1500" height="1100" fill="white"/>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="black"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="750" y="35" font-size="16" font-weight="bold" text-anchor="middle">DFD Level 1 — Sistem Inventaris DSS</text>
+
+  <!-- ============ EXTERNAL ENTITIES ============ -->
+  <!-- Pemilik (top-left) -->
+  <g>
+    <rect x="40" y="80" width="160" height="60" fill="white" stroke="black" stroke-width="2"/>
+    <text x="120" y="115" font-size="12" font-weight="bold" text-anchor="middle">Pemilik</text>
+  </g>
+  <!-- Staf Operasional (top-right) -->
+  <g>
+    <rect x="1300" y="80" width="160" height="60" fill="white" stroke="black" stroke-width="2"/>
+    <text x="1380" y="115" font-size="12" font-weight="bold" text-anchor="middle">Staf Operasional</text>
+  </g>
+
+  <!-- ============ PROCESSES ============ -->
+  <!-- 1.0 Manajemen Data Master -->
+  <g>
+    <rect x="320" y="200" width="200" height="90" rx="15" ry="15" fill="white" stroke="black" stroke-width="2"/>
+    <text x="420" y="232" font-size="12" font-weight="bold" text-anchor="middle">1.0</text>
+    <text x="420" y="252" font-size="11" font-weight="bold" text-anchor="middle">Manajemen Data</text>
+    <text x="420" y="270" font-size="11" font-weight="bold" text-anchor="middle">Master</text>
+  </g>
+
+  <!-- 2.0 Pencatatan Transaksi -->
+  <g>
+    <rect x="980" y="200" width="200" height="90" rx="15" ry="15" fill="white" stroke="black" stroke-width="2"/>
+    <text x="1080" y="232" font-size="12" font-weight="bold" text-anchor="middle">2.0</text>
+    <text x="1080" y="252" font-size="11" font-weight="bold" text-anchor="middle">Pencatatan</text>
+    <text x="1080" y="270" font-size="11" font-weight="bold" text-anchor="middle">Transaksi</text>
+  </g>
+
+  <!-- 3.0 Pengelolaan Mutasi Stok -->
+  <g>
+    <rect x="980" y="380" width="200" height="90" rx="15" ry="15" fill="white" stroke="black" stroke-width="2"/>
+    <text x="1080" y="412" font-size="12" font-weight="bold" text-anchor="middle">3.0</text>
+    <text x="1080" y="432" font-size="11" font-weight="bold" text-anchor="middle">Pengelolaan</text>
+    <text x="1080" y="450" font-size="11" font-weight="bold" text-anchor="middle">Mutasi Stok</text>
+  </g>
+
+  <!-- 4.0 Eksekusi Kalkulasi DSS -->
+  <g>
+    <rect x="640" y="500" width="220" height="100" rx="15" ry="15" fill="white" stroke="black" stroke-width="2.5"/>
+    <text x="750" y="532" font-size="12" font-weight="bold" text-anchor="middle">4.0</text>
+    <text x="750" y="552" font-size="11" font-weight="bold" text-anchor="middle">Eksekusi Kalkulasi</text>
+    <text x="750" y="570" font-size="11" font-weight="bold" text-anchor="middle">DSS</text>
+    <text x="750" y="588" font-size="9" font-style="italic" text-anchor="middle" fill="#666">(ABC, Forecasting, EOQ, SS, ROP)</text>
+  </g>
+
+  <!-- 5.0 Penyajian Output -->
+  <g>
+    <rect x="320" y="500" width="200" height="90" rx="15" ry="15" fill="white" stroke="black" stroke-width="2"/>
+    <text x="420" y="532" font-size="12" font-weight="bold" text-anchor="middle">5.0</text>
+    <text x="420" y="552" font-size="11" font-weight="bold" text-anchor="middle">Penyajian Output</text>
+    <text x="420" y="570" font-size="11" font-weight="bold" text-anchor="middle">(Dasbor &amp; Laporan)</text>
+  </g>
+
+  <!-- 6.0 Konfigurasi Parameter -->
+  <g>
+    <rect x="320" y="380" width="200" height="80" rx="15" ry="15" fill="white" stroke="black" stroke-width="2"/>
+    <text x="420" y="408" font-size="12" font-weight="bold" text-anchor="middle">6.0</text>
+    <text x="420" y="428" font-size="11" font-weight="bold" text-anchor="middle">Konfigurasi</text>
+    <text x="420" y="446" font-size="11" font-weight="bold" text-anchor="middle">Parameter DSS</text>
+  </g>
+
+  <!-- ============ DATA STORES (open rectangles) ============ -->
+  <!-- D1: Produk -->
+  <g>
+    <line x1="40" y1="220" x2="280" y2="220" stroke="black" stroke-width="1.5"/>
+    <line x1="40" y1="248" x2="280" y2="248" stroke="black" stroke-width="1.5"/>
+    <line x1="80" y1="220" x2="80" y2="248" stroke="black" stroke-width="1.5"/>
+    <text x="55" y="240" font-size="11" font-weight="bold" text-anchor="middle">D1</text>
+    <text x="180" y="240" font-size="11" text-anchor="middle">Produk</text>
+  </g>
+  <!-- D2: Kategori -->
+  <g>
+    <line x1="40" y1="280" x2="280" y2="280" stroke="black" stroke-width="1.5"/>
+    <line x1="40" y1="308" x2="280" y2="308" stroke="black" stroke-width="1.5"/>
+    <line x1="80" y1="280" x2="80" y2="308" stroke="black" stroke-width="1.5"/>
+    <text x="55" y="300" font-size="11" font-weight="bold" text-anchor="middle">D2</text>
+    <text x="180" y="300" font-size="11" text-anchor="middle">Kategori</text>
+  </g>
+  <!-- D3: Pemasok -->
+  <g>
+    <line x1="40" y1="340" x2="280" y2="340" stroke="black" stroke-width="1.5"/>
+    <line x1="40" y1="368" x2="280" y2="368" stroke="black" stroke-width="1.5"/>
+    <line x1="80" y1="340" x2="80" y2="368" stroke="black" stroke-width="1.5"/>
+    <text x="55" y="360" font-size="11" font-weight="bold" text-anchor="middle">D3</text>
+    <text x="180" y="360" font-size="11" text-anchor="middle">Pemasok</text>
+  </g>
+
+  <!-- D4: Transaksi Penjualan -->
+  <g>
+    <line x1="1220" y1="320" x2="1460" y2="320" stroke="black" stroke-width="1.5"/>
+    <line x1="1220" y1="348" x2="1460" y2="348" stroke="black" stroke-width="1.5"/>
+    <line x1="1260" y1="320" x2="1260" y2="348" stroke="black" stroke-width="1.5"/>
+    <text x="1235" y="340" font-size="11" font-weight="bold" text-anchor="middle">D4</text>
+    <text x="1360" y="340" font-size="11" text-anchor="middle">Transaksi Penjualan</text>
+  </g>
+  <!-- D5: Purchase Order -->
+  <g>
+    <line x1="1220" y1="380" x2="1460" y2="380" stroke="black" stroke-width="1.5"/>
+    <line x1="1220" y1="408" x2="1460" y2="408" stroke="black" stroke-width="1.5"/>
+    <line x1="1260" y1="380" x2="1260" y2="408" stroke="black" stroke-width="1.5"/>
+    <text x="1235" y="400" font-size="11" font-weight="bold" text-anchor="middle">D5</text>
+    <text x="1360" y="400" font-size="11" text-anchor="middle">Purchase Order</text>
+  </g>
+  <!-- D6: Mutasi Stok -->
+  <g>
+    <line x1="1220" y1="440" x2="1460" y2="440" stroke="black" stroke-width="1.5"/>
+    <line x1="1220" y1="468" x2="1460" y2="468" stroke="black" stroke-width="1.5"/>
+    <line x1="1260" y1="440" x2="1260" y2="468" stroke="black" stroke-width="1.5"/>
+    <text x="1235" y="460" font-size="11" font-weight="bold" text-anchor="middle">D6</text>
+    <text x="1360" y="460" font-size="11" text-anchor="middle">Mutasi Stok</text>
+  </g>
+
+  <!-- D7: Hasil DSS -->
+  <g>
+    <line x1="640" y1="700" x2="880" y2="700" stroke="black" stroke-width="1.5"/>
+    <line x1="640" y1="728" x2="880" y2="728" stroke="black" stroke-width="1.5"/>
+    <line x1="680" y1="700" x2="680" y2="728" stroke="black" stroke-width="1.5"/>
+    <text x="655" y="720" font-size="11" font-weight="bold" text-anchor="middle">D7</text>
+    <text x="780" y="720" font-size="11" text-anchor="middle">Hasil Kalkulasi DSS</text>
+  </g>
+  <!-- D8: Parameter DSS -->
+  <g>
+    <line x1="320" y1="280" x2="520" y2="280" stroke="black" stroke-width="1.5"/>
+    <line x1="320" y1="308" x2="520" y2="308" stroke="black" stroke-width="1.5"/>
+    <line x1="360" y1="280" x2="360" y2="308" stroke="black" stroke-width="1.5"/>
+    <text x="335" y="300" font-size="11" font-weight="bold" text-anchor="middle">D8</text>
+    <text x="445" y="300" font-size="11" text-anchor="middle">Parameter DSS</text>
+  </g>
+
+  <!-- ============ DATA FLOWS ============ -->
+
+  <!-- Staf → Process 1.0 (Manajemen Data Master) -->
+  <line x1="1300" y1="120" x2="520" y2="225" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="900" y="155" font-size="10" text-anchor="middle">Data master (produk, kategori, pemasok)</text>
+
+  <!-- Staf → Process 2.0 (Pencatatan Transaksi) -->
+  <line x1="1300" y1="145" x2="1180" y2="225" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="1265" y="180" font-size="10" text-anchor="middle">Data transaksi</text>
+
+  <!-- Staf → Process 3.0 (Mutasi Stok) -->
+  <line x1="1380" y1="140" x2="1220" y2="380" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="1340" y="240" font-size="10" text-anchor="middle">Penyesuaian</text>
+  <text x="1340" y="252" font-size="10" text-anchor="middle">stok</text>
+
+  <!-- Pemilik → Process 6.0 (Konfigurasi Parameter) -->
+  <line x1="200" y1="135" x2="320" y2="395" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="200" y="225" font-size="10">Parameter</text>
+  <text x="200" y="237" font-size="10">DSS</text>
+
+  <!-- Process 1.0 ↔ D1 (Produk) -->
+  <line x1="320" y1="240" x2="280" y2="240" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="280" y1="225" x2="320" y2="225" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Process 1.0 ↔ D2 (Kategori) -->
+  <line x1="320" y1="265" x2="280" y2="290" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Process 1.0 ↔ D3 (Pemasok) -->
+  <line x1="320" y1="280" x2="280" y2="350" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Process 2.0 → D4 (Transaksi Penjualan) -->
+  <line x1="1180" y1="260" x2="1220" y2="332" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Process 2.0 → D5 (Purchase Order) -->
+  <line x1="1180" y1="278" x2="1220" y2="394" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Process 2.0 → Process 3.0 (trigger update stok) -->
+  <line x1="1080" y1="290" x2="1080" y2="380" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="1090" y="335" font-size="10">Trigger</text>
+  <text x="1090" y="347" font-size="10">update stok</text>
+
+  <!-- Process 3.0 → D6 (Mutasi Stok) -->
+  <line x1="1180" y1="425" x2="1220" y2="450" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Process 3.0 → D1 (update Produk current_stock via line going to left) -->
+  <line x1="980" y1="425" x2="280" y2="240" stroke="black" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="630" y="320" font-size="10" font-style="italic">Update current_stock</text>
+
+  <!-- Process 2.0 → Process 4.0 (trigger DSS) -->
+  <line x1="980" y1="290" x2="860" y2="500" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="945" y="395" font-size="10">Trigger DSS</text>
+
+  <!-- Process 6.0 → Process 4.0 (parameter saved trigger) -->
+  <line x1="520" y1="430" x2="640" y2="540" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="555" y="495" font-size="10">Trigger DSS</text>
+
+  <!-- Process 6.0 ↔ D8 (Parameter DSS) -->
+  <line x1="420" y1="380" x2="420" y2="312" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="440" y1="312" x2="440" y2="380" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Process 4.0 ← D1 (read product) -->
+  <line x1="640" y1="540" x2="280" y2="248" stroke="black" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="280" y1="248" x2="280" y2="248" stroke="black" stroke-width="1.5"/>
+  <text x="430" y="380" font-size="10" font-style="italic">Read produk</text>
+
+  <!-- Process 4.0 ← D4 (read sales for forecasting) -->
+  <line x1="860" y1="540" x2="1220" y2="335" stroke="black" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="1050" y="445" font-size="10" font-style="italic">Read penjualan (forecasting)</text>
+
+  <!-- Process 4.0 ← D8 (read parameters) -->
+  <line x1="640" y1="520" x2="520" y2="305" stroke="black" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="540" y="430" font-size="10" font-style="italic">Read params</text>
+
+  <!-- Process 4.0 → D7 (Hasil DSS) -->
+  <line x1="750" y1="600" x2="750" y2="700" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="760" y="650" font-size="10">Simpan hasil</text>
+
+  <!-- Process 5.0 ← D7 (read for display) -->
+  <line x1="520" y1="580" x2="640" y2="710" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="555" y="660" font-size="10">Read</text>
+  <text x="555" y="672" font-size="10">hasil DSS</text>
+
+  <!-- Process 5.0 ← D1, D4, D5, D6 (read for reports) -->
+  <line x1="320" y1="525" x2="180" y2="368" stroke="black" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="220" y="450" font-size="10" font-style="italic">Read data</text>
+  <text x="220" y="462" font-size="10" font-style="italic">untuk laporan</text>
+
+  <!-- Process 5.0 → Pemilik (output) -->
+  <line x1="420" y1="500" x2="120" y2="140" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="245" y="345" font-size="10">Dasbor &amp;</text>
+  <text x="245" y="357" font-size="10">Laporan</text>
+
+  <!-- Process 5.0 → Staf Operasional (output) -->
+  <line x1="520" y1="540" x2="1300" y2="135" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="900" y="510" font-size="10">Daftar produk, riwayat mutasi, konfirmasi</text>
+
+  <!-- Legend -->
+  <g transform="translate(40, 1020)">
+    <text x="0" y="0" font-size="11" font-weight="bold">Notasi DFD:</text>
+    <rect x="100" y="-12" width="50" height="20" fill="white" stroke="black" stroke-width="2"/>
+    <text x="160" y="2" font-size="11">= External Entity</text>
+    <rect x="290" y="-12" width="60" height="20" rx="6" ry="6" fill="white" stroke="black" stroke-width="2"/>
+    <text x="360" y="2" font-size="11">= Process</text>
+    <line x1="450" y1="-12" x2="510" y2="-12" stroke="black" stroke-width="1.5"/>
+    <line x1="450" y1="8" x2="510" y2="8" stroke="black" stroke-width="1.5"/>
+    <line x1="465" y1="-12" x2="465" y2="8" stroke="black" stroke-width="1.5"/>
+    <text x="455" y="2" font-size="9">D#</text>
+    <text x="525" y="2" font-size="11">= Data Store</text>
+    <line x1="650" y1="0" x2="710" y2="0" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="720" y="2" font-size="11">= Data Flow (input/write)</text>
+    <line x1="900" y1="0" x2="960" y2="0" stroke="black" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="970" y="2" font-size="11">= Read access (baca data)</text>
+  </g>
+</svg>

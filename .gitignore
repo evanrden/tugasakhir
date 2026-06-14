@@ -1,0 +1,147 @@
+# ────────────────────────────────────────────────────────────────────────────
+# Python (Backend — FastAPI)
+# ────────────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# pytest & coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# mypy / pyright / ruff caches
+.mypy_cache/
+.pyre/
+.ruff_cache/
+
+# ────────────────────────────────────────────────────────────────────────────
+# Node.js / Next.js (Frontend)
+# ────────────────────────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+
+# Next.js build artifacts
+.next/
+out/
+build/
+
+# Production builds
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel deployment
+.vercel
+
+# Dependency manager lockfiles tidak di-ignore (perlu untuk reproducible build)
+# package-lock.json, yarn.lock, pnpm-lock.yaml SENGAJA tidak di-ignore
+
+# ────────────────────────────────────────────────────────────────────────────
+# Environment & Secrets
+# ────────────────────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+secrets.json
+credentials.json
+
+# ────────────────────────────────────────────────────────────────────────────
+# Logs
+# ────────────────────────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ────────────────────────────────────────────────────────────────────────────
+# IDE & Editor
+# ────────────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+
+# ────────────────────────────────────────────────────────────────────────────
+# OS
+# ────────────────────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ────────────────────────────────────────────────────────────────────────────
+# Database dumps & backups
+# ────────────────────────────────────────────────────────────────────────────
+*.sql
+*.dump
+*.bak
+*.backup
+*.tmp
+*.temp
+
+# ────────────────────────────────────────────────────────────────────────────
+# Generated documentation / reports
+# ────────────────────────────────────────────────────────────────────────────
+# htmlcov/ sudah di-handle di section Python, tapi taruh di sini juga
+backend/htmlcov/
+
+# ────────────────────────────────────────────────────────────────────────────
+# Generated PDF/Excel saat development (boleh di-uncomment kalau perlu)
+# ────────────────────────────────────────────────────────────────────────────
+# *.pdf
+# *.xlsx
+# *.xls
+
+# ────────────────────────────────────────────────────────────────────────────
+# Hasil scraping / data sementara
+# ────────────────────────────────────────────────────────────────────────────
+*.xls
+*.xlsx
+!daftar_produk_jaya_agung.xlsx
+!wireframes/**/*.xlsx

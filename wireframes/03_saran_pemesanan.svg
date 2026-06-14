@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" font-family="Arial, sans-serif" font-size="11">
+  <rect width="1000" height="650" fill="white"/>
+
+  <!-- ===== TOP HEADER BAR ===== -->
+  <rect x="0" y="0" width="1000" height="50" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="0" y="0" width="180" height="50" fill="#333"/>
+  <circle cx="940" cy="25" r="12" fill="white" stroke="black"/>
+  <text x="935" y="29" font-size="13">🔔</text>
+
+  <!-- ===== LEFT SIDEBAR ===== -->
+  <rect x="0" y="50" width="180" height="600" fill="#f7f7f7" stroke="black" stroke-width="1.5"/>
+  <g transform="translate(15, 70)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 100)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 130)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 160)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 190)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="#444"/>
+  </g>
+  <g transform="translate(15, 220)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 250)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <g transform="translate(15, 280)">
+    <circle cx="10" cy="10" r="8" fill="white" stroke="black"/>
+    <rect x="30" y="3" width="120" height="14" fill="white" stroke="black"/>
+  </g>
+  <rect x="20" y="600" width="140" height="30" fill="white" stroke="black"/>
+  <line x1="20" y1="600" x2="160" y2="630" stroke="black"/>
+  <line x1="160" y1="600" x2="20" y2="630" stroke="black"/>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <!-- Page header -->
+  <rect x="200" y="70" width="780" height="40" fill="white" stroke="black" stroke-width="1.5"/>
+  <rect x="220" y="80" width="240" height="20" fill="#444"/>
+
+  <!-- 3 Summary Cards -->
+  <g>
+    <rect x="200" y="130" width="250" height="80" fill="white" stroke="#333" stroke-width="2"/>
+    <rect x="220" y="148" width="100" height="10" fill="#333"/>
+    <rect x="220" y="170" width="60" height="22" fill="#333"/>
+  </g>
+  <g>
+    <rect x="465" y="130" width="250" height="80" fill="white" stroke="#888" stroke-width="2"/>
+    <rect x="485" y="148" width="100" height="10" fill="#888"/>
+    <rect x="485" y="170" width="60" height="22" fill="#888"/>
+  </g>
+  <g>
+    <rect x="730" y="130" width="250" height="80" fill="white" stroke="black" stroke-width="1.5"/>
+    <rect x="750" y="148" width="120" height="10" fill="#444"/>
+    <rect x="750" y="170" width="60" height="22" fill="#444"/>
+  </g>
+
+  <!-- Suggestions table -->
+  <rect x="200" y="230" width="780" height="400" fill="white" stroke="black" stroke-width="1.5"/>
+  <!-- Table header -->
+  <rect x="200" y="230" width="780" height="32" fill="#e0e0e0" stroke="black"/>
+  <rect x="220" y="241" width="50" height="10" fill="#444"/>
+  <rect x="290" y="241" width="40" height="10" fill="#444"/>
+  <rect x="360" y="241" width="80" height="10" fill="#444"/>
+  <rect x="490" y="241" width="40" height="10" fill="#444"/>
+  <rect x="540" y="241" width="30" height="10" fill="#444"/>
+  <rect x="590" y="241" width="40" height="10" fill="#444"/>
+  <rect x="640" y="241" width="40" height="10" fill="#444"/>
+  <rect x="710" y="241" width="80" height="10" fill="#444"/>
+  <rect x="900" y="241" width="40" height="10" fill="#444"/>
+  <!-- Column dividers -->
+  <line x1="280" y1="230" x2="280" y2="630" stroke="#bbb"/>
+  <line x1="350" y1="230" x2="350" y2="630" stroke="#bbb"/>
+  <line x1="480" y1="230" x2="480" y2="630" stroke="#bbb"/>
+  <line x1="530" y1="230" x2="530" y2="630" stroke="#bbb"/>
+  <line x1="580" y1="230" x2="580" y2="630" stroke="#bbb"/>
+  <line x1="630" y1="230" x2="630" y2="630" stroke="#bbb"/>
+  <line x1="700" y1="230" x2="700" y2="630" stroke="#bbb"/>
+  <line x1="880" y1="230" x2="880" y2="630" stroke="#bbb"/>
+
+  <!-- Table rows -->
+  <g>
+    <line x1="200" y1="306" x2="980" y2="306" stroke="#ddd"/>
+    <rect x="220" y="280" width="50" height="14" fill="#333"/>
+    <rect x="290" y="282" width="40" height="8" fill="#666"/>
+    <rect x="360" y="282" width="100" height="8" fill="#666"/>
+    <rect x="495" y="282" width="20" height="8" fill="#666"/>
+    <rect x="545" y="282" width="20" height="8" fill="#666"/>
+    <rect x="595" y="282" width="20" height="8" fill="#666"/>
+    <rect x="645" y="282" width="20" height="8" fill="#666"/>
+    <rect x="710" y="282" width="150" height="8" fill="#666"/>
+    <rect x="895" y="280" width="70" height="14" fill="#333"/>
+  </g>
+  <g transform="translate(0, 50)">
+    <line x1="200" y1="306" x2="980" y2="306" stroke="#ddd"/>
+    <rect x="220" y="280" width="50" height="14" fill="#333"/>
+    <rect x="290" y="282" width="40" height="8" fill="#666"/>
+    <rect x="360" y="282" width="100" height="8" fill="#666"/>
+    <rect x="495" y="282" width="20" height="8" fill="#666"/>
+    <rect x="545" y="282" width="20" height="8" fill="#666"/>
+    <rect x="595" y="282" width="20" height="8" fill="#666"/>
+    <rect x="645" y="282" width="20" height="8" fill="#666"/>
+    <rect x="710" y="282" width="150" height="8" fill="#666"/>
+    <rect x="895" y="280" width="70" height="14" fill="#333"/>
+  </g>
+  <g transform="translate(0, 100)">
+    <line x1="200" y1="306" x2="980" y2="306" stroke="#ddd"/>
+    <rect x="220" y="280" width="60" height="14" fill="#888"/>
+    <rect x="290" y="282" width="40" height="8" fill="#666"/>
+    <rect x="360" y="282" width="100" height="8" fill="#666"/>
+    <rect x="495" y="282" width="20" height="8" fill="#666"/>
+    <rect x="545" y="282" width="20" height="8" fill="#666"/>
+    <rect x="595" y="282" width="20" height="8" fill="#666"/>
+    <rect x="645" y="282" width="20" height="8" fill="#666"/>
+    <rect x="710" y="282" width="150" height="8" fill="#666"/>
+    <rect x="895" y="280" width="70" height="14" fill="#333"/>
+  </g>
+  <g transform="translate(0, 150)">
+    <line x1="200" y1="306" x2="980" y2="306" stroke="#ddd"/>
+    <rect x="220" y="280" width="60" height="14" fill="#888"/>
+    <rect x="290" y="282" width="40" height="8" fill="#666"/>
+    <rect x="360" y="282" width="100" height="8" fill="#666"/>
+    <rect x="495" y="282" width="20" height="8" fill="#666"/>
+    <rect x="545" y="282" width="20" height="8" fill="#666"/>
+    <rect x="595" y="282" width="20" height="8" fill="#666"/>
+    <rect x="645" y="282" width="20" height="8" fill="#666"/>
+    <rect x="710" y="282" width="150" height="8" fill="#666"/>
+    <rect x="895" y="280" width="70" height="14" fill="#333"/>
+  </g>
+  <g transform="translate(0, 200)">
+    <line x1="200" y1="306" x2="980" y2="306" stroke="#ddd"/>
+    <rect x="220" y="280" width="60" height="14" fill="#888"/>
+    <rect x="290" y="282" width="40" height="8" fill="#666"/>
+    <rect x="360" y="282" width="100" height="8" fill="#666"/>
+    <rect x="495" y="282" width="20" height="8" fill="#666"/>
+    <rect x="545" y="282" width="20" height="8" fill="#666"/>
+    <rect x="595" y="282" width="20" height="8" fill="#666"/>
+    <rect x="645" y="282" width="20" height="8" fill="#666"/>
+    <rect x="710" y="282" width="150" height="8" fill="#666"/>
+    <rect x="895" y="280" width="70" height="14" fill="#333"/>
+  </g>
+  <g transform="translate(0, 250)">
+    <rect x="220" y="280" width="60" height="14" fill="#888"/>
+    <rect x="290" y="282" width="40" height="8" fill="#666"/>
+    <rect x="360" y="282" width="100" height="8" fill="#666"/>
+    <rect x="495" y="282" width="20" height="8" fill="#666"/>
+    <rect x="545" y="282" width="20" height="8" fill="#666"/>
+    <rect x="595" y="282" width="20" height="8" fill="#666"/>
+    <rect x="645" y="282" width="20" height="8" fill="#666"/>
+    <rect x="710" y="282" width="150" height="8" fill="#666"/>
+    <rect x="895" y="280" width="70" height="14" fill="#333"/>
+  </g>
+</svg>

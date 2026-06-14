@@ -1,0 +1,4 @@
+[tool.pyrefly]
+project_includes = ["."]
+search_path = ["."]
+python_version = "3.10"
