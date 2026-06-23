@@ -1,19 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
-  fetchSales,
+  fetchSalesGrouped,
   fetchProducts,
   recordSale,
   deleteSale,
   updateSale,
   fetchCustomers,
   type SalesTransaction,
+  type SalesGroup,
   type Product,
   type SalesCreatePayload,
   type Customer,
 } from "@/lib/api";
-import { todayLocalISO } from "@/lib/ui";
+import { todayLocalISO, formatIDR } from "@/lib/ui";
 import { useToast } from "@/app/components/Toast";
 
 const inputCls = "w-full border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100";
@@ -262,10 +263,13 @@ function EditSaleModal({ tx, product, onClose, onSuccess }: {
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 
-const PAGE_LIMIT = 50;
+// Pagination per NOTA (bukan per individual sale). Backend ensure tepat N nota
+// per page, jadi user lihat jumlah konsisten (tidak lagi 4 vs 9 nota tergantung
+// berapa produk per nota).
+const PAGE_LIMIT = 15;
 
 export default function SalesPage() {
-  const [sales, setSales] = useState<SalesTransaction[]>([]);
+  const [groups, setGroups] = useState<SalesGroup[]>([]);
   const [total, setTotal] = useState(0);
   const [skip, setSkip] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
@@ -279,14 +283,38 @@ export default function SalesPage() {
   const [filterProductId, setFilterProductId] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
   const productMap = new Map(products.map((p) => [p.id, p]));
+
+  // Augment groups dengan key + total_qty + total_idr (perlu productMap)
+  const enrichedGroups = useMemo(() => {
+    return groups.map((g) => {
+      const key = `${g.customer_id ?? "walkin"}_${g.transaction_date.slice(0, 19)}`;
+      let total_qty = 0;
+      let total_idr = 0;
+      for (const tx of g.items) {
+        const prod = productMap.get(tx.product_id);
+        total_qty += tx.quantity;
+        total_idr += (prod?.unit_price ?? 0) * tx.quantity;
+      }
+      return { ...g, key, total_qty, total_idr };
+    });
+  }, [groups, products]);  // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggleGroup = (key: string) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
+  };
 
   const load = useCallback(async (newSkip = 0, signal?: AbortSignal) => {
     try {
       setLoading(true); setError(null);
       const [page, prods] = await Promise.all([
-        fetchSales({
+        fetchSalesGrouped({
           product_id: filterProductId || undefined,
           date_from: dateFrom || undefined,
           date_to: dateTo || undefined,
@@ -297,7 +325,7 @@ export default function SalesPage() {
         products.length === 0 ? fetchProducts() : Promise.resolve(null),
       ]);
       if (signal?.aborted) return;  // jangan setState kalau sudah dibatalkan
-      setSales(page.items);
+      setGroups(page.items);
       setTotal(page.total);
       setSkip(newSkip);
       if (prods) setProducts(prods);
@@ -333,7 +361,7 @@ export default function SalesPage() {
   const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
-  const totalQty = sales.reduce((s, t) => s + t.quantity, 0);
+  const totalQty = enrichedGroups.reduce((s, g) => s + g.total_qty, 0);
   const totalPages = Math.ceil(total / PAGE_LIMIT);
   const currentPage = Math.floor(skip / PAGE_LIMIT) + 1;
 
@@ -399,7 +427,7 @@ export default function SalesPage() {
               className="text-xs text-gray-400 hover:text-red-400 transition-colors">Reset</button>
           )}
           <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto">
-            {total.toLocaleString("id-ID")} transaksi{hasFilter ? " (terfilter)" : " total"}
+            {total.toLocaleString("id-ID")} nota{hasFilter ? " (terfilter)" : " total"}
           </span>
         </div>
 
@@ -419,7 +447,7 @@ export default function SalesPage() {
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
           {loading ? (
             <div className="flex items-center justify-center h-40 text-gray-400 dark:text-gray-500 text-sm">Memuat data...</div>
-          ) : sales.length === 0 ? (
+          ) : enrichedGroups.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-gray-400 dark:text-gray-500 gap-2">
               <svg className="w-10 h-10 text-gray-200 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
@@ -432,71 +460,123 @@ export default function SalesPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-gray-50 dark:bg-gray-700 border-b border-gray-100 dark:border-gray-700">
+                    <th className="px-2 py-3 w-8"></th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tanggal</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">SKU</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Produk</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pelanggan</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Jumlah</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Item</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total Qty</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total Harga</th>
                     <th className="px-4 py-3 w-16"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50 dark:divide-gray-700">
-                  {sales.map((tx) => {
-                    const prod = productMap.get(tx.product_id);
-                    const customer = tx.customer_id ? customers.find((c) => c.id === tx.customer_id) : null;
-                    const isConfirming = confirmId === tx.id;
-                    const isDeleting = deletingId === tx.id;
+                  {enrichedGroups.map((g) => {
+                    const customer = g.customer_id ? customers.find((c) => c.id === g.customer_id) : null;
+                    const isExpanded = expandedGroups.has(g.key);
+                    const isMultiItem = g.items.length > 1;
                     return (
-                      <tr key={tx.id} className="group hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                        <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap">
-                          {formatDate(tx.transaction_date)}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400">{prod?.sku ?? "–"}</td>
-                        <td className="px-4 py-3 font-medium text-gray-800 dark:text-gray-200">{prod?.name ?? tx.product_id}</td>
-                        <td className="px-4 py-3 text-xs">
-                          {customer ? (
-                            <span className={customer.type === "LANGGANAN"
-                              ? "text-blue-700 dark:text-blue-400 font-semibold"
-                              : "text-gray-500 dark:text-gray-400"}>
-                              {customer.code}
+                      <Fragment key={g.key}>
+                        {/* HEADER ROW: ringkasan transaksi */}
+                        <tr key={g.key}
+                          className={`hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer ${isExpanded ? "bg-blue-50/30 dark:bg-blue-900/10" : ""}`}
+                          onClick={() => toggleGroup(g.key)}>
+                          <td className="px-2 py-3 text-center">
+                            <svg className={`w-3.5 h-3.5 text-gray-400 transition-transform inline-block ${isExpanded ? "rotate-90" : ""}`}
+                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400 tabular-nums whitespace-nowrap">
+                            {formatDate(g.transaction_date)}
+                          </td>
+                          <td className="px-4 py-3 text-xs">
+                            {customer ? (
+                              <span className={customer.type === "LANGGANAN"
+                                ? "text-blue-700 dark:text-blue-400 font-semibold"
+                                : "text-gray-500 dark:text-gray-400"}>
+                                {customer.code} <span className="text-gray-400 font-normal">({customer.name})</span>
+                              </span>
+                            ) : (
+                              <span className="text-gray-300 dark:text-gray-600">walk-in</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-center text-xs tabular-nums">
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isMultiItem ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400" : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"}`}>
+                              {g.items.length} produk
                             </span>
-                          ) : (
-                            <span className="text-gray-300 dark:text-gray-600">–</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right tabular-nums font-semibold text-gray-800 dark:text-gray-200">
-                          {tx.quantity.toLocaleString("id-ID")}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          {isConfirming ? (
-                            <span className="flex items-center justify-end gap-1.5">
-                              <button onClick={() => handleDelete(tx.id)} disabled={isDeleting}
-                                className="text-xs px-2 py-1 bg-red-500 hover:bg-red-600 text-white rounded font-semibold disabled:opacity-50">
-                                {isDeleting ? "..." : "Hapus"}
-                              </button>
-                              <button onClick={() => setConfirmId(null)}
-                                className="text-xs px-2 py-1 border border-gray-200 dark:border-gray-600 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
-                                Batal
-                              </button>
-                            </span>
-                          ) : (
-                            <span className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <button onClick={() => setEditTx(tx)} title="Edit"
-                                className="text-gray-400 hover:text-blue-500 transition-colors p-1 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                              </button>
-                              <button onClick={() => setConfirmId(tx.id)} title="Hapus"
-                                className="text-gray-400 hover:text-red-400 transition-colors p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20">
-                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                              </button>
-                            </span>
-                          )}
-                        </td>
-                      </tr>
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums font-semibold text-gray-800 dark:text-gray-200">
+                            {g.total_qty.toLocaleString("id-ID")}
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums font-bold text-emerald-700 dark:text-emerald-400">
+                            {formatIDR(g.total_idr)}
+                          </td>
+                          <td className="px-4 py-3"></td>
+                        </tr>
+
+                        {/* DETAIL ROWS: produk per group, hanya saat expanded */}
+                        {isExpanded && g.items.map((tx) => {
+                          const prod = productMap.get(tx.product_id);
+                          const unitPrice = prod?.unit_price ?? 0;
+                          const subtotal = unitPrice * tx.quantity;
+                          const isConfirming = confirmId === tx.id;
+                          const isDeleting = deletingId === tx.id;
+                          return (
+                            <tr key={tx.id} className="bg-gray-50/40 dark:bg-gray-900/30 group">
+                              <td></td>
+                              <td className="pl-8 pr-4 py-2 font-mono text-[10px] text-gray-500 dark:text-gray-400">
+                                {prod?.sku ?? "–"}
+                              </td>
+                              <td className="px-4 py-2 text-xs text-gray-700 dark:text-gray-300" colSpan={2}>
+                                <span className="text-gray-500 dark:text-gray-400 mr-1">└</span>
+                                {prod?.name ?? tx.product_id}
+                                <span className="text-[10px] text-gray-400 dark:text-gray-500 ml-2 font-mono">
+                                  {tx.quantity}× @ {formatIDR(unitPrice)}
+                                </span>
+                              </td>
+                              <td className="px-4 py-2 text-right text-xs tabular-nums text-gray-700 dark:text-gray-300">
+                                {tx.quantity.toLocaleString("id-ID")}
+                              </td>
+                              <td className="px-4 py-2 text-right text-xs tabular-nums font-semibold text-gray-700 dark:text-gray-300">
+                                {formatIDR(subtotal)}
+                              </td>
+                              <td className="px-4 py-2 text-right">
+                                {isConfirming ? (
+                                  <span className="flex items-center justify-end gap-1.5"
+                                    onClick={(e) => e.stopPropagation()}>
+                                    <button onClick={() => handleDelete(tx.id)} disabled={isDeleting}
+                                      className="text-xs px-2 py-0.5 bg-red-500 hover:bg-red-600 text-white rounded font-semibold disabled:opacity-50">
+                                      {isDeleting ? "..." : "Hapus"}
+                                    </button>
+                                    <button onClick={() => setConfirmId(null)}
+                                      className="text-xs px-2 py-0.5 border border-gray-200 dark:border-gray-600 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                      Batal
+                                    </button>
+                                  </span>
+                                ) : (
+                                  /* Always visible — sebelumnya opacity-0 group-hover:opacity-100
+                                     bikin tombol tersembunyi & sulit ditemukan user */
+                                  <span className="flex items-center justify-end gap-1"
+                                    onClick={(e) => e.stopPropagation()}>
+                                    <button onClick={() => setEditTx(tx)} title="Edit transaksi"
+                                      className="text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors p-1.5 rounded border border-blue-200 dark:border-blue-800/40">
+                                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                      </svg>
+                                    </button>
+                                    <button onClick={() => setConfirmId(tx.id)} title="Hapus transaksi"
+                                      className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors p-1.5 rounded border border-red-200 dark:border-red-800/40">
+                                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                      </svg>
+                                    </button>
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </Fragment>
                     );
                   })}
                 </tbody>

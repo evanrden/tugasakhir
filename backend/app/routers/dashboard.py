@@ -12,7 +12,7 @@ Aggregated endpoints that power the analytics UI:
 from typing import List, Optional
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, extract
 
@@ -253,6 +253,11 @@ def get_forecast_chart(product_id: str, db: Session = Depends(get_db)):
     Returns last 12 months of actual sales + the latest forecast value
     for chart rendering.
     """
+    # Validate product exists supaya client tahu kalau produk salah,
+    # bukan silently return empty history.
+    if not db.query(Product).filter(Product.id == product_id).first():
+        raise HTTPException(status_code=404, detail="Product not found")
+
     rows = (
         db.query(
             extract("year",  SalesTransaction.transaction_date).label("yr"),

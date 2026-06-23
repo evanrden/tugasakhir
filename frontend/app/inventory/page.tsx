@@ -25,11 +25,12 @@ import { abcBadge, formatIDR } from "@/lib/ui";
 
 interface AddProductModalProps {
   categories: Category[];
+  suppliers: Supplier[];
   onClose: () => void;
   onSuccess: () => void;
 }
 
-function AddProductModal({ categories, onClose, onSuccess }: AddProductModalProps) {
+function AddProductModal({ categories, suppliers, onClose, onSuccess }: AddProductModalProps) {
   const [form, setForm] = useState<ProductCreatePayload>({
     sku: "",
     name: "",
@@ -38,6 +39,9 @@ function AddProductModal({ categories, onClose, onSuccess }: AddProductModalProp
     holding_cost: 0,
     current_stock: 0,
   });
+  // Supplier utama optional — bisa dilewati kalau pemilik belum tahu suppliernya
+  // saat tambah produk. Bisa ditambahkan belakangan via tab "Pemasok" di tabel.
+  const [primarySupplierId, setPrimarySupplierId] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,12 +57,30 @@ function AddProductModal({ categories, onClose, onSuccess }: AddProductModalProp
     try {
       setSubmitting(true);
       setError(null);
-      await createProduct({
+      const newProduct = await createProduct({
         ...form,
         unit_price: Number(form.unit_price),
         holding_cost: Number(form.holding_cost),
         current_stock: Number(form.current_stock),
       });
+      // Kalau pemilik pilih supplier utama, langsung link.
+      // Kalau gagal link (mis. supplier sudah dihapus), produk tetap berhasil
+      // dibuat — tampilkan warning tapi tidak hentikan flow.
+      if (primarySupplierId) {
+        try {
+          await addProductSupplier(newProduct.id, {
+            supplier_id: primarySupplierId,
+            is_primary: 1,
+          });
+        } catch (linkErr) {
+          console.warn("[AddProduct] Gagal link ke supplier:", linkErr);
+          setError(`Produk berhasil dibuat tapi gagal di-assign ke supplier: ${(linkErr as Error).message}. Coba assign manual via menu Pemasok.`);
+          // Jangan close modal supaya user lihat warning
+          setSubmitting(false);
+          onSuccess();  // refresh list supaya produk baru muncul
+          return;
+        }
+      }
       onSuccess();
       onClose();
     } catch (err) {
@@ -128,6 +150,30 @@ function AddProductModal({ categories, onClose, onSuccess }: AddProductModalProp
             </div>
           </div>
 
+          {/* Supplier Utama — opsional, bisa di-skip dan diisi nanti */}
+          <div>
+            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">
+              Supplier Utama <span className="font-normal text-gray-400">(opsional)</span>
+            </label>
+            <select
+              value={primarySupplierId}
+              onChange={(e) => setPrimarySupplierId(e.target.value)}
+              className={inputCls}
+            >
+              <option value="">— Tidak ada (isi nanti via menu Pemasok) —</option>
+              {suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} {s.origin_country ? `(${s.origin_country})` : ""}
+                </option>
+              ))}
+            </select>
+            {primarySupplierId && (
+              <p className="text-[10px] text-blue-600 dark:text-blue-400 mt-1">
+                ★ Akan ditandai sebagai supplier utama untuk perhitungan ROP & saran pemesanan.
+              </p>
+            )}
+          </div>
+
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={onClose}
               className="px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
@@ -165,7 +211,10 @@ function EditProductModal({ product, categories, onClose, onSuccess }: {
     e.preventDefault();
     try {
       setSubmitting(true); setError(null);
-      await updateProduct(product.id, { ...form, unit_price: Number(form.unit_price), holding_cost: Number(form.holding_cost), current_stock: Number(form.current_stock) });
+      // current_stock SENGAJA tidak dikirim — perubahan stok harus lewat
+      // tombol Adjust Stock (yang punya audit trail via /products/{id}/adjust-stock).
+      const { current_stock: _ignored, ...metadata } = form;
+      await updateProduct(product.id, { ...metadata, unit_price: Number(form.unit_price), holding_cost: Number(form.holding_cost) });
       onSuccess(); onClose();
     } catch (err) { setError((err as Error).message); }
     finally { setSubmitting(false); }
@@ -205,8 +254,8 @@ function EditProductModal({ product, categories, onClose, onSuccess }: {
               <input type="number" min={1} value={form.holding_cost} onChange={e => set("holding_cost", e.target.value)} className={inputCls} required />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Stok</label>
-              <input type="number" min={0} value={form.current_stock} onChange={e => set("current_stock", e.target.value)} className={inputCls} />
+              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Stok (read-only)</label>
+              <input type="number" value={product.current_stock} disabled className={`${inputCls} bg-gray-100 dark:bg-gray-800 cursor-not-allowed`} title="Gunakan tombol Adjust Stock untuk mengubah stok (menjaga audit trail)" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-1">
@@ -598,6 +647,8 @@ export default function InventoryPage() {
   const [sortCol, setSortCol] = useState<SortCol>("sku");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
+  // Suppliers untuk dropdown di Add Product Modal — di-fetch sekali saat mount.
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
 
   const handleSort = (col: SortCol) => {
     if (sortCol === col) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -609,9 +660,12 @@ export default function InventoryPage() {
     try {
       setLoading(true);
       setError(null);
-      const [prods, cats] = await Promise.all([fetchProducts(), fetchCategories()]);
+      const [prods, cats, sups] = await Promise.all([
+        fetchProducts(), fetchCategories(), fetchSuppliers(),
+      ]);
       setProducts(prods);
       setCategories(cats);
+      setSuppliers(sups);
     } catch {
       setError("Gagal memuat data produk.");
     } finally {
@@ -860,6 +914,7 @@ export default function InventoryPage() {
       {showModal && (
         <AddProductModal
           categories={categories}
+          suppliers={suppliers}
           onClose={() => setShowModal(false)}
           onSuccess={load}
         />

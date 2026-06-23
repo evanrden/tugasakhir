@@ -97,10 +97,31 @@ function POFormModal({ title, suppliers, products, initial, onClose, onSubmit }:
     );
   }, [supplierProducts]);
 
-  const addLine = () => setLines((l) => [...l, { product_id: supplierProducts[0]?.id ?? "", quantity_ordered: 1 }]);
+  // Helper: cari product object dari ID (untuk auto-fill cost_price)
+  const findProduct = (pid: string) => supplierProducts.find((p) => p.id === pid);
+
+  const addLine = () => {
+    const firstProd = supplierProducts[0];
+    setLines((l) => [...l, {
+      product_id: firstProd?.id ?? "",
+      quantity_ordered: 1,
+      // Auto-fill harga dari cost_price produk (kalau ada). User bisa override.
+      unit_cost: firstProd?.cost_price ?? null,
+    }]);
+  };
   const removeLine = (i: number) => setLines((l) => l.filter((_, idx) => idx !== i));
   const setLine = (i: number, field: keyof InboundDetailPayload, value: string | number) =>
-    setLines((l) => l.map((line, idx) => (idx === i ? { ...line, [field]: value } : line)));
+    setLines((l) => l.map((line, idx) => {
+      if (idx !== i) return line;
+      const updated = { ...line, [field]: value };
+      // Saat user pilih produk baru, auto-fill unit_cost dari cost_price produk
+      // tersebut. User tetap bisa override kalau dapat harga khusus dari supplier.
+      if (field === "product_id" && typeof value === "string") {
+        const prod = findProduct(value);
+        updated.unit_cost = prod?.cost_price ?? null;
+      }
+      return updated;
+    }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,7 +132,11 @@ function POFormModal({ title, suppliers, products, initial, onClose, onSubmit }:
         supplier_id: supplierId,
         order_date: orderDate,
         ordering_cost: Number(orderingCost),
-        lines: lines.map((l) => ({ ...l, quantity_ordered: Number(l.quantity_ordered) })),
+        lines: lines.map((l) => ({
+          ...l,
+          quantity_ordered: Number(l.quantity_ordered),
+          unit_cost: l.unit_cost !== null && l.unit_cost !== undefined ? Number(l.unit_cost) : null,
+        })),
       });
       onClose();
     } catch (err) { setError((err as Error).message); }
@@ -171,12 +196,17 @@ function POFormModal({ title, suppliers, products, initial, onClose, onSubmit }:
             {lines.length > 0 && (
               <div className="flex items-center gap-3 px-1 mb-1 text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                 <span className="flex-1">Produk</span>
-                <span className="w-28 text-center">Quantity</span>
+                <span className="w-32 text-center">Harga Beli/Unit</span>
+                <span className="w-20 text-center">Qty</span>
                 <span className="w-6" />
               </div>
             )}
             <div className="space-y-2">
-              {lines.map((line, i) => (
+              {lines.map((line, i) => {
+                const prod = findProduct(line.product_id);
+                const defaultCost = prod?.cost_price ?? null;
+                const userOverride = line.unit_cost != null && defaultCost != null && Number(line.unit_cost) !== defaultCost;
+                return (
                 <div key={i} className="flex items-center gap-3">
                   <select value={line.product_id} onChange={(e) => setLine(i, "product_id", e.target.value)}
                     disabled={loadingProducts || supplierProducts.length === 0}
@@ -189,9 +219,23 @@ function POFormModal({ title, suppliers, products, initial, onClose, onSubmit }:
                       <option key={p.id} value={p.id}>[{p.sku}] {p.name}</option>
                     ))}
                   </select>
+                  <div className="w-32 flex-shrink-0">
+                    <input type="number" min={0} step={100}
+                      value={line.unit_cost ?? ""}
+                      onChange={(e) => setLine(i, "unit_cost", e.target.value === "" ? "" : Number(e.target.value))}
+                      placeholder={defaultCost != null ? defaultCost.toLocaleString("id-ID") : "harga beli"}
+                      title={defaultCost != null ? `Patokan: Rp ${defaultCost.toLocaleString("id-ID")}` : "Harga beli per unit (IDR)"}
+                      className={`w-full border ${userOverride ? "border-amber-300 dark:border-amber-700" : "border-gray-200 dark:border-gray-600"} rounded-lg px-2 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-right tabular-nums`}
+                    />
+                    {userOverride && (
+                      <p className="text-[9px] text-amber-600 dark:text-amber-400 mt-0.5 leading-tight">
+                        ≠ patokan {(defaultCost ?? 0).toLocaleString("id-ID")}
+                      </p>
+                    )}
+                  </div>
                   <input type="number" min={1} value={line.quantity_ordered}
                     onChange={(e) => setLine(i, "quantity_ordered", e.target.value)}
-                    className="w-28 flex-shrink-0 border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-center tabular-nums" required />
+                    className="w-20 flex-shrink-0 border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-center tabular-nums" required />
                   <button
                     type="button"
                     onClick={() => removeLine(i)}
@@ -204,7 +248,8 @@ function POFormModal({ title, suppliers, products, initial, onClose, onSubmit }:
                     </svg>
                   </button>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-1">

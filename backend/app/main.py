@@ -4,8 +4,9 @@ import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.database import Base, engine, SessionLocal
 from app.routers.products import router as products_router
@@ -83,6 +84,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# Global exception handler: input pathologis (NUL byte di path param, dll.)
+# yang bocor sebagai 500 ValueError dari psycopg2 — kita konversi ke 400
+# supaya tidak crash & memberikan response yang konsisten.
+@app.exception_handler(ValueError)
+async def value_error_handler(_request: Request, exc: ValueError):
+    logger.warning("ValueError dikonversi ke 400: %s", exc)
+    return JSONResponse(
+        status_code=400,
+        content={"detail": f"Input tidak valid: {str(exc)[:200]}"},
+    )
 
 app.include_router(categories_router)
 app.include_router(suppliers_router)

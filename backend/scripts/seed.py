@@ -629,15 +629,22 @@ SKU_CATEGORY_OVERRIDE = {
 
 
 def _seed_products(db, categories):
+    import hashlib
     cat_map = {c.name: c for c in categories}
     products = []
     for sku, name, cat_name, price, holding, stock in PRODUCT_DATA:
         final_cat = SKU_CATEGORY_OVERRIDE.get(sku, cat_name)
+        # cost_price = 60-72% dari unit_price (markup distributor 40-65%)
+        # Deterministic via hash(SKU) — reproducible antar seed run.
+        h = int(hashlib.md5(sku.encode()).hexdigest(), 16)
+        ratio = 0.60 + (h % 1000) / 1000 * 0.12
+        cost = round(price * ratio / 100) * 100   # bulatkan ke ratusan rupiah
         p = Product(
             sku=sku,
             name=name,
             category_id=cat_map[final_cat].id,
             unit_price=Decimal(str(price)),
+            cost_price=Decimal(str(cost)),
             holding_cost=Decimal(str(holding)),
             current_stock=stock,
         )
@@ -814,10 +821,16 @@ def _seed_customers(db):
 
 def _seed_inbound_orders(db, suppliers, products):
     """
-    Generate 60 PO secara realistis: tiap PO ditujukan ke 1 supplier, dan
-    isinya HANYA produk yang primary-supplier-nya adalah supplier tersebut.
-    Konsisten dengan brand→supplier mapping (BRAND_TO_SUPPLIER).
+    Generate PO secara realistis untuk distributor B2B:
+      - Interval 5-12 hari antar PO (rata-rata 1-2 PO per minggu)
+      - Total 5 tahun → ~200-300 PO (sebelumnya 60, kurang realistis)
+      - Supplier dipilih dengan weighted probability berdasarkan ukuran
+        portfolio (supplier dengan banyak produk lebih sering di-order)
+      - Tiap PO berisi 5-15 produk dari portfolio supplier tersebut
+      - Konsisten dengan brand→supplier mapping (BRAND_TO_SUPPLIER)
     """
+    import math
+
     # Group produk berdasarkan primary supplier
     products_by_supplier: dict = {s.id: [] for s in suppliers}
     ps_rows = db.query(ProductSupplier).filter(ProductSupplier.is_primary == 1).all()
@@ -826,29 +839,41 @@ def _seed_inbound_orders(db, suppliers, products):
             products_by_supplier[ps.supplier_id].append(ps.product_id)
 
     product_by_id = {p.id: p for p in products}
+
+    # Weighted probability: supplier dengan portfolio besar (mis. CN-01 dengan
+    # 228 produk) lebih sering di-order daripada supplier kecil (IN-02 dengan 6).
+    # Sqrt-weight supaya supplier kecil tetap dapat porsi cukup, bukan hanya
+    # supplier terbesar yang dominan.
+    weights = [
+        math.sqrt(len(products_by_supplier.get(s.id, []))) for s in suppliers
+    ]
+
     orders = []
-    for i in range(60):
-        order_dt = START_DATE + timedelta(days=i * 30)
-        # Pilih supplier secara round-robin biar tiap supplier dapat order
-        supplier = suppliers[i % len(suppliers)]
+    current_dt = START_DATE
+    today = date.today()
+    while current_dt <= today:
+        supplier = random.choices(suppliers, weights=weights, k=1)[0]
         supplier_products = products_by_supplier.get(supplier.id, [])
         if not supplier_products:
+            current_dt += timedelta(days=random.randint(5, 12))
             continue
+
         lt = supplier.lead_time_avg + random.randint(-5, 10)
-        arrival_dt = order_dt + timedelta(days=lt)
+        arrival_dt = current_dt + timedelta(days=lt)
 
         order = InboundOrder(
             supplier_id=supplier.id,
-            order_date=order_dt,
-            arrival_date=arrival_dt if arrival_dt <= date.today() else None,
+            order_date=current_dt,
+            arrival_date=arrival_dt if arrival_dt <= today else None,
             ordering_cost=Decimal(str(random.randint(200_000, 500_000))),
-            status=InboundStatus.ARRIVED if arrival_dt <= date.today() else InboundStatus.IN_TRANSIT,
+            status=InboundStatus.ARRIVED if arrival_dt <= today else InboundStatus.IN_TRANSIT,
         )
         db.add(order)
         db.flush()
 
-        # Sample dari produk yang memang supplier ini, jumlah disesuaikan ukuran portfolio
-        k = min(random.randint(5, 12), len(supplier_products))
+        # 5-15 produk per PO, qty 50-300 per produk
+        # unit_cost mengacu ke product.cost_price (konsisten antar PO)
+        k = min(random.randint(5, 15), len(supplier_products))
         for pid in random.sample(supplier_products, k=k):
             prod = product_by_id.get(pid)
             if not prod:
@@ -857,9 +882,11 @@ def _seed_inbound_orders(db, suppliers, products):
                 inbound_id=order.id,
                 product_id=prod.id,
                 quantity_ordered=random.randint(50, 300),
+                unit_cost=prod.cost_price,
             ))
 
         orders.append(order)
+        current_dt += timedelta(days=random.randint(5, 12))
 
     db.flush()
     return orders

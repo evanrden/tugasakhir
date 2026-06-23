@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
-from app.models.models import StockMovement, Product, MovementType
+from app.models.models import StockMovement, MovementType
 from app.schemas.schemas import StockMovementOut, Page
 
 router = APIRouter(prefix="/stock-movements", tags=["Stock Movements"])
@@ -41,7 +41,10 @@ def list_movements(
     if date_to:
         q = q.filter(StockMovement.created_at <= date_to)
 
-    q = q.order_by(StockMovement.created_at.desc())
+    # Secondary sort by id untuk tie-breaking deterministik: banyak nota
+    # multi-item punya created_at identik. Tanpa secondary sort, ordering
+    # antar movement di timestamp sama = undefined (PostgreSQL-dependent).
+    q = q.order_by(StockMovement.created_at.desc(), StockMovement.id.desc())
     total = q.count()
     rows = q.offset(skip).limit(limit).all()
 

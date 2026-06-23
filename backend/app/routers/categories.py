@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.models import Category, Product
-from app.schemas.schemas import CategoryCreate, CategoryOut
+from app.schemas.schemas import CategoryCreate, CategoryOut, CategoryUpdate
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
@@ -26,13 +26,17 @@ def create_category(payload: CategoryCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{cat_id}", response_model=CategoryOut)
-def update_category(cat_id: str, payload: CategoryCreate, db: Session = Depends(get_db)):
+def update_category(cat_id: str, payload: CategoryUpdate, db: Session = Depends(get_db)):
     cat = db.query(Category).filter(Category.id == cat_id).first()
     if not cat:
         raise HTTPException(status_code=404, detail="Category not found")
-    if payload.name != cat.name and db.query(Category).filter(Category.name == payload.name).first():
-        raise HTTPException(status_code=409, detail="Category name already exists")
-    for k, v in payload.model_dump().items():
+    # Hanya update field yang dikirim (exclude_unset) supaya user bisa
+    # patch sebagian saja, misal hanya description tanpa name.
+    data = payload.model_dump(exclude_unset=True)
+    if "name" in data and data["name"] != cat.name:
+        if db.query(Category).filter(Category.name == data["name"]).first():
+            raise HTTPException(status_code=409, detail="Category name already exists")
+    for k, v in data.items():
         setattr(cat, k, v)
     db.commit()
     db.refresh(cat)

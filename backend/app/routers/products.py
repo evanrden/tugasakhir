@@ -81,7 +81,34 @@ def update_product(product_id: str, payload: ProductUpdate, db: Session = Depend
 
 @router.delete("/{product_id}", status_code=204)
 def delete_product(product_id: str, db: Session = Depends(get_db)):
+    from app.models.models import Product, SalesTransaction, InboundDetail
+
     product = get_product_or_404(db, product_id)
+
+    # Proteksi: produk dengan transaksi penjualan tidak boleh di-delete keras
+    # (audit trail integrity). Pemilik bisa hapus stok ke 0 sebagai workaround.
+    n_sales = db.query(SalesTransaction).filter(
+        SalesTransaction.product_id == product_id
+    ).count()
+    if n_sales > 0:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Produk ini punya {n_sales} transaksi penjualan. "
+                   f"Tidak dapat dihapus untuk menjaga integritas audit trail."
+        )
+
+    n_inbound = db.query(InboundDetail).filter(
+        InboundDetail.product_id == product_id
+    ).count()
+    if n_inbound > 0:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Produk ini punya {n_inbound} entri pesanan masuk. "
+                   f"Tidak dapat dihapus untuk menjaga integritas audit trail."
+        )
+
+    # DSSCalculation, ProductTrend, StockMovement, ProductSupplier akan ikut
+    # ter-cascade-delete via relationship config di model.
     db.delete(product)
     db.commit()
 

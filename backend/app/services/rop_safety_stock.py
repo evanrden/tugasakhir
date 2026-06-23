@@ -223,7 +223,7 @@ def _lead_time_stats(db: Session, product_id: str) -> Tuple[float, float]:
     if ps:
         supplier = db.query(Supplier).filter(Supplier.id == ps.supplier_id).first()
         if supplier:
-            avg_lt = float(supplier.lead_time_avg)
+            avg_lt = float(supplier.lead_time_avg)  # type: ignore[arg-type]
             return avg_lt, avg_lt * 1.5
 
     # 4. Any supplier that has fulfilled an inbound order containing this product

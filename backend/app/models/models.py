@@ -75,7 +75,12 @@ class Product(Base):
     sku           = Column(String(50), nullable=False, unique=True)
     name          = Column(String(255), nullable=False)
     category_id   = Column(String(36), ForeignKey("categories.id"), nullable=False)
-    unit_price    = Column(Numeric(15, 2), nullable=False, comment="Buying price per unit (HPP)")
+    unit_price    = Column(Numeric(15, 2), nullable=False,
+                           comment="Selling price per unit (IDR) — harga jual UD ke pengecer/reseller. "
+                                   "Basis untuk perhitungan revenue, ABC analysis, dan total nilai stok.")
+    cost_price    = Column(Numeric(15, 2), nullable=True,
+                           comment="Cost price per unit (IDR) — harga beli/HPP dari supplier. "
+                                   "Default basis untuk inbound_details.unit_cost.")
     abc_category  = Column(SAEnum(ABCCategory), nullable=True, comment="Auto-assigned by ABC analysis")
     current_stock = Column(Integer, nullable=False, default=0)
     holding_cost  = Column(Numeric(15, 2), nullable=False,
@@ -88,13 +93,20 @@ class Product(Base):
                                     comment="Default avg lead time in days for ROP. Overrides inbound history.")
 
     category         = relationship("Category", back_populates="products")
+    # sales & inbound_details: NO cascade — delete produk dengan transaksi
+    # bisnis harus diblok di handler (audit trail preservation)
     sales            = relationship("SalesTransaction", back_populates="product")
     inbound_details  = relationship("InboundDetail", back_populates="product")
-    dss_calculations = relationship("DSSCalculation", back_populates="product")
+    # dss_calculations & trends: cascade — derived data, akan di-recompute next DSS run
+    dss_calculations = relationship("DSSCalculation", back_populates="product",
+                                    cascade="all, delete-orphan")
     trends           = relationship("ProductTrend", back_populates="product",
-                                    order_by="ProductTrend.calculated_at.desc()")
+                                    order_by="ProductTrend.calculated_at.desc()",
+                                    cascade="all, delete-orphan")
+    # movements: cascade — kalau produk dihapus, audit trail pasti tidak relevan lagi
     movements        = relationship("StockMovement", back_populates="product",
-                                    order_by="StockMovement.created_at.desc()")
+                                    order_by="StockMovement.created_at.desc()",
+                                    cascade="all, delete-orphan")
     product_suppliers = relationship("ProductSupplier", back_populates="product",
                                      cascade="all, delete-orphan")
 
@@ -122,6 +134,9 @@ class InboundDetail(Base):
     inbound_id       = Column(String(36), ForeignKey("inbound_orders.id"), nullable=False)
     product_id       = Column(String(36), ForeignKey("products.id"), nullable=False)
     quantity_ordered = Column(Integer, nullable=False)
+    unit_cost        = Column(Numeric(15, 2), nullable=True,
+                              comment="Harga beli per unit untuk PO ini (IDR). Snapshot saat PO "
+                                      "dibuat — default mengacu ke products.cost_price.")
 
     inbound_order = relationship("InboundOrder", back_populates="details")
     product       = relationship("Product", back_populates="inbound_details")

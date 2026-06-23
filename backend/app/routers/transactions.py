@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.models import SalesTransaction, Product, InboundOrder, InboundDetail, MovementType
+from app.models.models import SalesTransaction, Product, InboundOrder, InboundDetail, MovementType, Supplier
 from app.schemas.schemas import (
     SalesTransactionCreate, SalesTransactionOut, SalesTransactionUpdate,
     InboundOrderCreate, InboundOrderOut, InboundOrderUpdate, InboundOrderEdit,
@@ -41,6 +41,91 @@ def list_sales(
     total = q.count()
     items = q.offset(skip).limit(limit).all()
     return Page(items=items, total=total, skip=skip, limit=limit)
+
+
+@sales_router.get("/grouped")
+def list_sales_grouped(
+    product_id: Optional[str] = None,
+    date_from: Optional[date] = Query(None),
+    date_to: Optional[date] = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(15, ge=1, le=100, description="Jumlah nota/group per page"),
+    db: Session = Depends(get_db),
+):
+    """
+    Paginate sales **per nota** (customer + timestamp identik = 1 nota), bukan
+    per individual transaction. Cocok untuk tampilan invoice-style di UI.
+
+    Jumlah row di response konsisten = `limit` nota per page, walaupun tiap
+    nota bisa berisi 1-N produk.
+    """
+    from sqlalchemy import func, and_
+
+    # Subquery: distinct (customer_id, transaction_date) → 1 row per nota
+    grp_q = db.query(
+        SalesTransaction.customer_id,
+        SalesTransaction.transaction_date,
+    ).distinct()
+    if product_id:
+        grp_q = grp_q.filter(SalesTransaction.product_id == product_id)
+    if date_from:
+        grp_q = grp_q.filter(SalesTransaction.transaction_date >= date_from)
+    if date_to:
+        grp_q = grp_q.filter(SalesTransaction.transaction_date <= date_to)
+
+    total_groups = grp_q.count()
+
+    # Paginate distinct groups, ordered by date desc
+    grp_q = grp_q.order_by(SalesTransaction.transaction_date.desc())
+    group_keys = grp_q.offset(skip).limit(limit).all()
+
+    if not group_keys:
+        return {"items": [], "total": total_groups, "skip": skip, "limit": limit}
+
+    # Fetch semua transactions yang masuk ke group keys ini
+    # Build OR condition per (customer_id, transaction_date) pair
+    conditions = []
+    for cust_id, tx_date in group_keys:
+        cond = SalesTransaction.transaction_date == tx_date
+        if cust_id is None:
+            cond = and_(cond, SalesTransaction.customer_id.is_(None))
+        else:
+            cond = and_(cond, SalesTransaction.customer_id == cust_id)
+        conditions.append(cond)
+
+    from sqlalchemy import or_
+    tx_q = db.query(SalesTransaction).filter(or_(*conditions))
+    if product_id:
+        tx_q = tx_q.filter(SalesTransaction.product_id == product_id)
+    transactions = tx_q.all()
+
+    # Group transactions by (customer_id, transaction_date) di Python
+    groups_map: dict = {}
+    for tx in transactions:
+        key = (tx.customer_id, tx.transaction_date.isoformat() if tx.transaction_date else None)  # type: ignore[union-attr]
+        groups_map.setdefault(key, []).append(tx)
+
+    # Order groups sesuai urutan group_keys (by date desc)
+    items = []
+    for cust_id, tx_date in group_keys:
+        key = (cust_id, tx_date.isoformat() if tx_date else None)
+        group_txs = groups_map.get(key, [])
+        items.append({
+            "customer_id": cust_id,
+            "transaction_date": tx_date.isoformat() if tx_date else None,
+            "items": [
+                {
+                    "id": str(tx.id),
+                    "product_id": str(tx.product_id),
+                    "quantity": int(tx.quantity),       # type: ignore[arg-type]
+                    "transaction_date": tx.transaction_date.isoformat() if tx.transaction_date else None,  # type: ignore[union-attr]
+                    "customer_id": str(tx.customer_id) if tx.customer_id else None,
+                }
+                for tx in group_txs
+            ],
+        })
+
+    return {"items": items, "total": total_groups, "skip": skip, "limit": limit}
 
 
 @sales_router.delete("/{sale_id}", status_code=204)
@@ -184,6 +269,13 @@ def get_inbound(order_id: str, db: Session = Depends(get_db)):
 
 @inbound_router.post("/", response_model=InboundOrderOut, status_code=201)
 def create_inbound_order(payload: InboundOrderCreate, db: Session = Depends(get_db)):
+    # Pre-validate FK: jangan biarkan IntegrityError crash sebagai 500.
+    if not db.query(Supplier).filter(Supplier.id == payload.supplier_id).first():
+        raise HTTPException(status_code=404, detail=f"Supplier {payload.supplier_id} tidak ditemukan")
+    for d in payload.details:
+        if not db.query(Product).filter(Product.id == d.product_id).first():
+            raise HTTPException(status_code=404, detail=f"Produk {d.product_id} tidak ditemukan")
+
     order = InboundOrder(
         supplier_id=payload.supplier_id,
         order_date=payload.order_date,
@@ -194,10 +286,18 @@ def create_inbound_order(payload: InboundOrderCreate, db: Session = Depends(get_
     db.flush()
 
     for d in payload.details:
+        # unit_cost: pakai yang dikirim user kalau ada, kalau tidak fall back ke
+        # product.cost_price (single source of truth supaya konsisten antar PO).
+        cost = d.unit_cost
+        if cost is None:
+            prod = db.query(Product).filter(Product.id == d.product_id).first()
+            if prod and prod.cost_price is not None:
+                cost = prod.cost_price  # type: ignore[assignment]
         detail = InboundDetail(
             inbound_id=order.id,
             product_id=d.product_id,
             quantity_ordered=d.quantity_ordered,
+            unit_cost=cost,
         )
         db.add(detail)
 
@@ -214,6 +314,13 @@ def edit_inbound_order(order_id: str, payload: InboundOrderEdit, db: Session = D
     if order.status != "PENDING":
         raise HTTPException(status_code=400, detail="Hanya purchase order berstatus PENDING yang bisa diedit")
 
+    # Pre-validate FK untuk avoid IntegrityError crash sebagai 500.
+    if not db.query(Supplier).filter(Supplier.id == payload.supplier_id).first():
+        raise HTTPException(status_code=404, detail=f"Supplier {payload.supplier_id} tidak ditemukan")
+    for d in payload.details:
+        if not db.query(Product).filter(Product.id == d.product_id).first():
+            raise HTTPException(status_code=404, detail=f"Produk {d.product_id} tidak ditemukan")
+
     order.supplier_id = payload.supplier_id    # type: ignore[assignment]
     order.order_date = payload.order_date      # type: ignore[assignment]
     order.ordering_cost = payload.ordering_cost  # type: ignore[assignment]
@@ -222,7 +329,17 @@ def edit_inbound_order(order_id: str, payload: InboundOrderEdit, db: Session = D
         db.delete(d)
     db.flush()
     for d in payload.details:
-        db.add(InboundDetail(inbound_id=order.id, product_id=d.product_id, quantity_ordered=d.quantity_ordered))
+        cost = d.unit_cost
+        if cost is None:
+            prod = db.query(Product).filter(Product.id == d.product_id).first()
+            if prod and prod.cost_price is not None:
+                cost = prod.cost_price  # type: ignore[assignment]
+        db.add(InboundDetail(
+            inbound_id=order.id,
+            product_id=d.product_id,
+            quantity_ordered=d.quantity_ordered,
+            unit_cost=cost,
+        ))
 
     db.commit()
     db.refresh(order)
@@ -253,6 +370,15 @@ def update_inbound_order(
     order = db.query(InboundOrder).filter(InboundOrder.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+
+    # Validasi status di whitelist enum supaya InvalidTextRepresentation tidak
+    # bocor sebagai 500.
+    valid_statuses = {"PENDING", "IN_TRANSIT", "ARRIVED", "CANCELLED"}
+    if payload.status is not None and payload.status not in valid_statuses:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Status tidak valid: '{payload.status}'. Harus salah satu dari {sorted(valid_statuses)}",
+        )
 
     affected_product_ids: list[str] = []
     if payload.status == "ARRIVED" and order.status != "ARRIVED":

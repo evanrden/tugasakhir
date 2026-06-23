@@ -213,22 +213,36 @@ def update_parameters(payload: DSSParametersUpdate, db: Session = Depends(get_db
         db.add(row)
         db.flush()
 
+    # Validasi upper bound: kolom DB pakai Numeric(5,3) untuk multiplier
+    # (max 99.999) dan Numeric(6,2) untuk lead_time_buffer_days (max 9999.99).
+    # Tanpa guard ini, nilai >99.999 akan crash sebagai NumericValueOutOfRange.
     if payload.lead_time_buffer_days is not None:
+        if not (0 <= payload.lead_time_buffer_days <= 365):
+            raise HTTPException(
+                status_code=422,
+                detail="lead_time_buffer_days must be between 0 and 365",
+            )
         row.lead_time_buffer_days = Decimal(str(payload.lead_time_buffer_days))  # type: ignore[assignment]
     if payload.safety_stock_multiplier is not None:
-        if payload.safety_stock_multiplier <= 0:
-            raise HTTPException(status_code=422, detail="safety_stock_multiplier must be > 0")
+        if not (0 < payload.safety_stock_multiplier <= 50):
+            raise HTTPException(
+                status_code=422,
+                detail="safety_stock_multiplier must be between 0 (exclusive) and 50",
+            )
         row.safety_stock_multiplier = Decimal(str(payload.safety_stock_multiplier))  # type: ignore[assignment]
     if payload.service_level_z is not None:
         if not (0.5 <= payload.service_level_z <= 3.5):
             raise HTTPException(status_code=422, detail="service_level_z must be between 0.5 and 3.5")
         row.service_level_z = Decimal(str(payload.service_level_z))  # type: ignore[assignment]
-    if payload.abc_a_multiplier is not None:
-        row.abc_a_multiplier = Decimal(str(payload.abc_a_multiplier))  # type: ignore[assignment]
-    if payload.abc_b_multiplier is not None:
-        row.abc_b_multiplier = Decimal(str(payload.abc_b_multiplier))  # type: ignore[assignment]
-    if payload.abc_c_multiplier is not None:
-        row.abc_c_multiplier = Decimal(str(payload.abc_c_multiplier))  # type: ignore[assignment]
+    for field_name in ("abc_a_multiplier", "abc_b_multiplier", "abc_c_multiplier"):
+        val = getattr(payload, field_name)
+        if val is not None:
+            if not (0 < val <= 50):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"{field_name} must be between 0 (exclusive) and 50",
+                )
+            setattr(row, field_name, Decimal(str(val)))
 
     db.commit()
     db.refresh(row)

@@ -29,3 +29,4 @@ openpyxl==3.1.2           # Excel import (data produk & sales historis)
 pytest==9.0.3
 pytest-cov==7.1.0
 httpx==0.27.0             # dipakai FastAPI TestClient
+pypdf==6.12.1             # untuk parse PDF di smoke_test_io.py (verifikasi content)

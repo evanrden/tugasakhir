@@ -27,12 +27,19 @@ class SupplierOut(SupplierBase):
 # ── Category ──────────────────────────────────────────────────────────────────
 
 class CategoryBase(BaseModel):
-    name: str
-    description: Optional[str] = None
+    name: str = Field(..., min_length=1, max_length=100)
+    description: Optional[str] = Field(default=None, max_length=2000)
 
 
 class CategoryCreate(CategoryBase):
     pass
+
+
+class CategoryUpdate(BaseModel):
+    """Untuk PATCH — semua field optional supaya user bisa update sebagian
+    field saja (misal hanya description tanpa harus kirim name lagi)."""
+    name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    description: Optional[str] = Field(default=None, max_length=2000)
 
 
 class CategoryOut(CategoryBase):
@@ -43,10 +50,14 @@ class CategoryOut(CategoryBase):
 # ── Product ───────────────────────────────────────────────────────────────────
 
 class ProductBase(BaseModel):
-    sku: str
-    name: str
+    # max_length match dengan kolom DB (lihat models.py) supaya gagal di
+    # validation layer dengan pesan jelas, bukan crash 500 dari psycopg2
+    # StringDataRightTruncation.
+    sku: str = Field(..., min_length=1, max_length=50)
+    name: str = Field(..., min_length=1, max_length=255)
     category_id: str
-    unit_price: Decimal = Field(..., gt=0)
+    unit_price: Decimal = Field(..., gt=0, description="Harga jual ke pengecer (IDR)")
+    cost_price: Optional[Decimal] = Field(None, gt=0, description="Harga beli dari supplier / HPP (IDR)")
     holding_cost: Decimal = Field(..., gt=0, description="Annual holding cost per unit (IDR)")
     current_stock: int = Field(0, ge=0)
 
@@ -56,11 +67,17 @@ class ProductCreate(ProductBase):
 
 
 class ProductUpdate(BaseModel):
-    name: Optional[str] = None
+    """Field-field metadata produk yang boleh di-PATCH via /products/{id}.
+
+    `current_stock` SENGAJA TIDAK ada di sini — perubahan stok wajib lewat
+    PATCH /products/{id}/adjust-stock yang menjamin audit trail (membuat
+    StockMovement record) dan men-trigger recompute DSS background task.
+    """
+    name: Optional[str] = Field(None, min_length=1, max_length=255)
     category_id: Optional[str] = None
-    unit_price: Optional[Decimal] = None
-    holding_cost: Optional[Decimal] = None
-    current_stock: Optional[int] = None
+    unit_price: Optional[Decimal] = Field(None, gt=0)
+    cost_price: Optional[Decimal] = Field(None, gt=0)
+    holding_cost: Optional[Decimal] = Field(None, gt=0)
 
 
 class StockAdjustPayload(BaseModel):
@@ -158,6 +175,8 @@ class SalesTransactionUpdate(BaseModel):
 class InboundDetailBase(BaseModel):
     product_id: str
     quantity_ordered: int = Field(..., gt=0)
+    unit_cost: Optional[Decimal] = Field(None, gt=0, description="Harga beli per unit (IDR). "
+                                                                 "Kosong = ambil dari products.cost_price.")
 
 
 class InboundDetailCreate(InboundDetailBase):
@@ -186,10 +205,18 @@ class InboundOrderUpdate(BaseModel):
 
 
 class InboundOrderEdit(BaseModel):
+    """Edit isi PO yang masih PENDING. Untuk update status (ARRIVED),
+    gunakan endpoint PATCH dengan InboundOrderUpdate.
+
+    Field `status` diizinkan masuk payload (frontend kadang kirim untuk
+    konsistensi) tapi tidak diproses oleh handler — status change harus
+    via PATCH endpoint terpisah."""
     supplier_id: str
     order_date: date
     ordering_cost: Decimal = Field(..., gt=0)
     details: List[InboundDetailCreate]
+    status: Optional[str] = None       # accepted but ignored
+    arrival_date: Optional[date] = None  # accepted but ignored
 
 
 class InboundOrderOut(InboundOrderBase):
