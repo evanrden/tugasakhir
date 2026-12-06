@@ -14,6 +14,8 @@ eggs/
 .eggs/
 lib/
 lib64/
+# ...but not the frontend's own code (api.ts, ui.tsx live there)
+!frontend/lib/
 parts/
 sdist/
 var/
