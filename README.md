@@ -1,4 +1,4 @@
-# Sistem Inventaris DSS — UD. Jaya Agung Makmur
+# Sistem Inventaris DSS UD. Jaya Agung Makmur
 
 Sistem informasi manajemen inventaris berbasis *Decision Support System* (DSS) yang membantu pengambilan keputusan pengadaan barang melalui analisis ABC, peramalan permintaan, perhitungan EOQ, Safety Stock, dan Reorder Point secara otomatis.
 
@@ -21,8 +21,8 @@ Sistem informasi manajemen inventaris berbasis *Decision Support System* (DSS) y
 
 Sistem ini terdiri atas dua bagian yang berjalan bersama:
 
-- **Backend** (server logika & basis data) — Python dengan FastAPI dan PostgreSQL
-- **Frontend** (tampilan web) — Next.js dengan TypeScript
+- **Backend** (server logika & basis data): Python dengan FastAPI dan PostgreSQL
+- **Frontend** (tampilan web): Next.js dengan TypeScript
 
 Kedua bagian berjalan di komputer pemilik secara lokal dan diakses melalui *browser* (Chrome / Edge / Firefox) tanpa membutuhkan koneksi internet untuk operasi sehari-hari.
 
@@ -57,7 +57,7 @@ Tiga aplikasi berikut harus diinstal **sebelum** menggunakan sistem:
 
 > **Catatan saat instalasi:**
 > - Saat install Python, **centang "Add Python to PATH"** pada layar pertama installer
-> - Saat install PostgreSQL, catat *password* yang dibuat untuk user `postgres` — akan dipakai di langkah konfigurasi
+> - Saat install PostgreSQL, catat *password* yang dibuat untuk user `postgres`, karena akan dipakai di langkah konfigurasi
 
 ---
 
@@ -140,13 +140,13 @@ Setiap kali sistem akan digunakan, **dua server** harus dijalankan terlebih dahu
 
 ### Cara A: Manual (2 Terminal)
 
-**Terminal 1 — Backend:**
+**Terminal 1 (Backend):**
 ```bash
 cd C:\Sistem-Jaya-Agung\backend
 uvicorn app.main:app --port 8000
 ```
 
-**Terminal 2 — Frontend:**
+**Terminal 2 (Frontend):**
 ```bash
 cd C:\Sistem-Jaya-Agung\frontend
 npm run start
@@ -158,7 +158,7 @@ Setelah keduanya siap, buka *browser* dan akses **http://localhost:3000**.
 
 Buat *shortcut* di Desktop berisi 2 file `.bat` (Windows):
 
-**`start-sistem.bat`** — letakkan di Desktop:
+**`start-sistem.bat`**, letakkan di Desktop:
 ```batch
 @echo off
 start "Backend" cmd /k "cd /d C:\Sistem-Jaya-Agung\backend && uvicorn app.main:app --port 8000"
@@ -182,13 +182,13 @@ Tutup kedua jendela terminal (klik tanda silang) atau tekan **Ctrl+C** di termin
 - Klik tombol biru **"+ Catat Penjualan"**
 - Pilih pelanggan (default ke "Pelanggan Umum" untuk walk-in)
 - Tambah produk yang dibeli + kuantitasnya
-- Klik **Simpan** — stok produk akan otomatis berkurang dan kalkulasi DSS dijalankan ulang di belakang layar
+- Klik **Simpan**. Stok produk otomatis berkurang dan kalkulasi DSS dijalankan ulang di belakang layar
 
 ### 2. Membuat *Purchase Order* (Pemesanan ke Pemasok)
 - Buka menu **Purchases**
 - Klik **"+ Buat PO"**
 - Pilih pemasok dan tambah produk yang dipesan
-- Klik **Simpan** — PO akan masuk dengan status `PENDING`
+- Klik **Simpan**. PO masuk dengan status `PENDING`
 - Saat barang tiba: buka PO tersebut → klik **"Tandai Arrived"** → isi tanggal kedatangan aktual → **Simpan**. Stok produk otomatis bertambah.
 
 ### 3. Melihat Saran Pemesanan Ulang
@@ -216,7 +216,7 @@ Tutup kedua jendela terminal (klik tanda silang) atau tekan **Ctrl+C** di termin
 
 ## Backup & Restore Data
 
-### Backup Database (Lakukan Rutin — Disarankan Mingguan)
+### Backup Database (sebaiknya seminggu sekali)
 Buka Command Prompt, jalankan:
 
 ```bash
@@ -282,7 +282,7 @@ Untuk pertanyaan teknis atau bantuan, hubungi pengembang sistem:
 
 - **Nama**: Evan Arden Goenawan
 - **NIM**: 23502210007
-- **Universitas**: Prasetiya Mulya — Software Engineering
+- **Universitas**: Prasetiya Mulya, Software Engineering
 - **Email**: [isi email kontak]
 
 Dokumentasi teknis (API documentation) tersedia di **http://localhost:8000/docs** saat backend berjalan.
